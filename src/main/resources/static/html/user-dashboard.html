@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人中心 - 非遗数字化传承平台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #8B4513; --primary-light: #A0522D; --secondary: #DAA520;
+            --dark: #2C1810; --light: #FFF8DC; --bg: #f0f2f5;
+            --text: #333; --text-light: #666; --border: #e0e0e0;
+            --success: #27ae60; --error: #e74c3c;
+        }
+        body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: var(--bg); color: var(--text); }
+        .layout { display: flex; min-height: 100vh; }
+        .sidebar { width: 220px; background: linear-gradient(180deg, var(--dark) 0%, var(--primary) 100%); color: white; position: fixed; top: 0; left: 0; bottom: 0; z-index: 100; }
+        .sidebar-header { padding: 20px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-header h2 { font-size: 16px; letter-spacing: 2px; color: var(--secondary); }
+        .sidebar-header p { font-size: 11px; opacity: 0.6; margin-top: 5px; }
+        .sidebar-menu { padding: 10px 0; }
+        .menu-item { padding: 12px 20px; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; gap: 10px; font-size: 13px; border-left: 3px solid transparent; }
+        .menu-item:hover, .menu-item.active { background: rgba(255,255,255,0.1); border-left-color: var(--secondary); }
+        .menu-item .icon { font-size: 16px; }
+        .main-content { flex: 1; margin-left: 220px; background: var(--bg); }
+        .topbar { background: white; padding: 12px 25px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 50; }
+        .topbar h3 { font-size: 18px; color: var(--primary); }
+        .user-info { display: flex; align-items: center; gap: 12px; }
+        .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+        .btn-logout { padding: 6px 16px; background: var(--error); color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; }
+        .btn-portal { padding: 6px 16px; background: var(--primary); color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; text-decoration: none; }
+        .content-area { padding: 25px; }
+        .page { display: none; }
+        .page.active { display: block; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 25px; }
+        .stat-card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); display: flex; align-items: center; gap: 15px; }
+        .stat-icon { width: 50px; height: 50px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+        .stat-icon.culture { background: #e8f5e9; }
+        .stat-icon.video { background: #e3f2fd; }
+        .stat-icon.record { background: #fff3e0; }
+        .stat-info h4 { font-size: 22px; color: var(--primary); }
+        .stat-info p { font-size: 12px; color: var(--text-light); margin-top: 3px; }
+        .card { background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 15px; overflow: hidden; }
+        .card-header { padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .card-header h4 { font-size: 15px; color: var(--primary); }
+        .card-body { padding: 20px; }
+        .culture-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px; }
+        .culture-card { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05); transition: all 0.3s ease; cursor: pointer; }
+        .culture-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+        .culture-cover { height: 120px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); display: flex; align-items: center; justify-content: center; font-size: 40px; color: white; }
+        .culture-info { padding: 12px; }
+        .culture-info h5 { font-size: 14px; margin-bottom: 6px; }
+        .culture-info p { font-size: 12px; color: var(--text-light); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 6px; font-weight: 500; font-size: 13px; }
+        .form-group input, .form-group textarea { width: 100%; padding: 10px 14px; border: 2px solid var(--border); border-radius: 8px; font-size: 13px; outline: none; }
+        .form-group input:focus, .form-group textarea:focus { border-color: var(--primary); }
+        .form-group textarea { min-height: 80px; resize: vertical; }
+        .btn { padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; transition: all 0.3s ease; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-light); }
+        .table { width: 100%; border-collapse: collapse; }
+        .table th, .table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: 13px; }
+        .table th { background: #f9f9f9; color: var(--text-light); font-weight: 500; }
+        .empty { text-align: center; padding: 40px; color: #999; font-size: 13px; }
+        .empty .icon { font-size: 40px; margin-bottom: 8px; }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>🏮 非遗平台</h2>
+                <p>个人学习中心</p>
+            </div>
+            <nav class="sidebar-menu">
+                    <div class="menu-item active" data-page="home" onclick="switchPage('home')"><span class="icon">🏠</span> 首页概览</div>
+                    <div class="menu-item" data-page="cultures" onclick="switchPage('cultures')"><span class="icon">📚</span> 非遗文化</div>
+                    <div class="menu-item" data-page="videos" onclick="switchPage('videos')"><span class="icon">🎥</span> 视频学习</div>
+                    <div class="menu-item" data-page="materials" onclick="switchPage('materials')"><span class="icon">📦</span> 材料查询</div>
+                    <div class="menu-item" data-page="chat" onclick="switchPage('chat')"><span class="icon">💬</span> 实时交流</div>
+                    <div class="menu-item" data-page="recommend" onclick="switchPage('recommend')"><span class="icon">🎯</span> 个性化推荐</div>
+                    <div class="menu-item" data-page="favorites" onclick="switchPage('favorites')"><span class="icon">⭐</span> 我的收藏</div>
+                    <div class="menu-item" data-page="profile" onclick="switchPage('profile')"><span class="icon">👤</span> 个人信息</div>
+                    <div class="menu-item" data-page="notifications" onclick="switchPage('notifications')"><span class="icon">🔔</span> 消息通知<span id="notificationBadge" style="background:#e74c3c;color:white;font-size:10px;padding:1px 5px;border-radius:10px;display:none;">0</span></div>
+                    <div class="menu-item" data-page="comments" onclick="switchPage('comments')"><span class="icon">💬</span> 我的评论</div>
+                    <div class="menu-item" data-page="tags" onclick="switchPage('tags')"><span class="icon">🏷️</span> 我的标签</div>
+                    <div class="menu-item" data-page="apply" onclick="switchPage('apply')" id="menu-apply"><span class="icon">📜</span> 申请传承人</div>
+                </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <h3 id="pageTitle">首页概览</h3>
+                <div class="user-info">
+                    <a href="../portal.html" class="btn-portal">返回门户</a>
+                    <div class="user-avatar" id="userAvatar">👤</div>
+                    <span class="user-name" id="userName">加载中...</span>
+                    <button class="btn-logout" onclick="logout()">退出</button>
+                </div>
+            </header>
+
+            <div class="content-area">
+                <div class="page active" id="page-home">
+                    <div class="stats-grid">
+                        <div class="stat-card"><div class="stat-icon culture">📚</div><div class="stat-info"><h4 id="statCultures">0</h4><p>非遗项目</p></div></div>
+                        <div class="stat-card"><div class="stat-icon video">🎥</div><div class="stat-info"><h4 id="statVideos">0</h4><p>教学视频</p></div></div>
+                    </div>
+                    <div class="card"><div class="card-header"><h4>热门非遗项目</h4></div><div class="card-body"><div class="culture-grid" id="hotCultures"></div></div></div>
+                </div>
+
+                <div class="page" id="page-cultures">
+                    <div style="margin-bottom:15px"><input type="text" id="cultureSearch" placeholder="搜索非遗项目..." style="width:100%;padding:10px 15px;border:2px solid var(--border);border-radius:8px;font-size:13px;outline:none" oninput="searchCultures(this.value)"></div>
+                    <div class="culture-grid" id="cultureList"></div>
+                </div>
+
+                <div class="page" id="page-videos">
+                    <div class="card"><div class="card-header"><h4>教学视频</h4></div><div class="card-body" id="videoList"></div></div>
+                </div>
+
+                <div class="page" id="page-materials">
+                    <div class="card">
+                        <div class="card-header"><h4>非遗材料</h4></div>
+                        <div class="card-body">
+                            <div style="margin-bottom:15px"><input type="text" id="materialSearch" placeholder="搜索材料..." style="width:100%;padding:10px 15px;border:2px solid var(--border);border-radius:8px;font-size:13px;outline:none" oninput="searchMaterials(this.value)"></div>
+                            <div class="culture-grid" id="materialGrid"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="page" id="page-chat">
+                    <div class="card"><div class="card-header"><h4>协作房间</h4></div><div class="card-body" id="chatRooms"></div></div>
+                </div>
+
+                <div class="page" id="page-recommend">
+                    <div class="card"><div class="card-header"><h4>为您推荐</h4></div><div class="card-body"><div class="culture-grid" id="recommendList"></div></div></div>
+                </div>
+
+                <div class="page" id="page-profile">
+                    <div class="card"><div class="card-header"><h4>个人信息</h4></div><div class="card-body">
+                        <div class="form-group">
+                            <label for="profileAvatar">头像</label>
+                            <div style="display:flex;align-items:center;gap:15px;">
+                                <img id="profileAvatarImg" style="width:100px;height:100px;border-radius:50%;object-fit:cover;background:#ddd;" onerror="this.style.display='none';this.parentElement.innerHTML='<div style=\\'width:100px;height:100px;border-radius:50%;background:#ddd;display:flex;align-items:center;justify-content:center;font-size:40px;color:#666;\\'>👤</div>'">
+                                <div>
+                                    <input type="file" id="profileAvatar" accept="image/jpeg,image/png,image/webp" onchange="handleAvatarUpload(this)">
+                                    <input type="hidden" id="profileAvatarUrl">
+                                    <p style="font-size:12px;color:#666;margin-top:5px;">支持jpg、png、webp格式</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group"><label for="profileUsername">用户名</label><input type="text" id="profileUsername"></div>
+                        <div class="form-group"><label for="profilePhone">手机号</label><input type="text" id="profilePhone" readonly style="background:#f5f5f5"></div>
+                        <div class="form-group"><label for="profileEmail">邮箱</label><input type="email" id="profileEmail"></div>
+                        <div class="form-group"><label for="profileBio">个人简介</label><textarea id="profileBio"></textarea></div>
+                        <button class="btn btn-primary" onclick="updateProfile()">保存修改</button>
+                    </div></div>
+                    <div class="card"><div class="card-header"><h4>修改密码</h4></div><div class="card-body">
+                        <div class="form-group"><label for="oldPassword">原密码</label><input type="password" id="oldPassword"></div>
+                        <div class="form-group"><label for="newPassword">新密码</label><input type="password" id="newPassword"></div>
+                        <button class="btn btn-primary" onclick="changePassword()">修改密码</button>
+                    </div></div>
+                </div>
+
+                <div class="page" id="page-favorites">
+                    <div class="card">
+                        <div class="card-header"><h4>非遗项目收藏</h4></div>
+                        <div class="card-body"><div class="culture-grid" id="favoriteCultures"></div></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h4>传承人收藏</h4></div>
+                        <div class="card-body"><div class="culture-grid" id="favoriteInheritors"></div></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h4>视频收藏</h4></div>
+                        <div class="card-body"><div class="culture-grid" id="favoriteVideos"></div></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h4>材料收藏</h4></div>
+                        <div class="card-body"><div class="culture-grid" id="favoriteMaterials"></div></div>
+                    </div>
+                </div>
+
+                <div class="page" id="page-notifications">
+                    <div class="card">
+                        <div class="card-header"><h4>消息通知</h4><button class="btn btn-primary" onclick="markAllNotificationsRead()" style="font-size:12px;">全部已读</button></div>
+                        <div class="card-body"><div id="notificationList"></div></div>
+                    </div>
+                </div>
+
+                <div class="page" id="page-comments">
+                    <div class="card">
+                        <div class="card-header"><h4>我的评论</h4></div>
+                        <div class="card-body"><div id="myCommentsList"></div></div>
+                    </div>
+                </div>
+
+                <div class="page" id="page-tags">
+                    <div class="card">
+                        <div class="card-header"><h4>我的标签</h4>
+                            <div style="display:flex;gap:8px;align-items:center;">
+                                <input type="text" id="tagInput" placeholder="输入标签名称" style="padding:4px 10px;border:1px solid #ddd;border-radius:4px;font-size:12px;width:120px;">
+                                <button class="btn btn-primary" onclick="addTagFromInput()" style="font-size:12px;">添加标签</button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="tagList" style="display:flex;flex-wrap:wrap;gap:10px;"></div>
+                            <div class="empty" id="tagEmpty" style="display:none;"><div class="icon">🏷️</div><p>暂无标签，在上方输入并添加</p></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="page" id="page-apply">
+                    <div class="card">
+                        <div class="card-header"><h4>申请成为非遗传承人</h4></div>
+                        <div class="card-body" id="apply-container">
+                            <p style="font-size:13px; color:#666; margin-bottom:20px;">如果您是某项非物质文化遗产的传承人，欢迎申请认证。认证后您可以发布教学视频、管理非遗项目资料以及开设专属协作交流房间。</p>
+                            <div class="form-group"><label>真实姓名</label><input type="text" id="applyName" placeholder="请输入您的真实姓名"></div>
+                            <div class="form-group">
+                                <label>关联非遗项目</label>
+                                <select id="applyCultureId" style="width:100%; padding:10px; border:2px solid var(--border); border-radius:8px; outline:none;"></select>
+                            </div>
+                            <div class="form-group">
+                                <label>传承级别</label>
+                                <select id="applyLevel" style="width:100%; padding:10px; border:2px solid var(--border); border-radius:8px; outline:none;">
+                                    <option value="国家级">国家级</option>
+                                    <option value="省级">省级</option>
+                                    <option value="市级">市级</option>
+                                    <option value="县级">县级</option>
+                                </select>
+                            </div>
+                            <div class="form-group"><label>传承背景/经历</label><textarea id="applyBackground" placeholder="请简述您的传承背景、师承关系等..."></textarea></div>
+                            <div class="form-group"><label>个人简介</label><textarea id="applyIntro" placeholder="请简述您的技艺特色和成就..."></textarea></div>
+                            <button class="btn btn-primary" onclick="submitApply()">提交申请</button>
+                        </div>
+                        <div class="card-body" id="apply-status" style="display:none; text-align:center; padding:40px;">
+                            <div class="icon" style="font-size:50px; margin-bottom:15px;">⏳</div>
+                            <h4 id="status-title">申请审核中</h4>
+                            <p id="status-desc" style="color:#666; margin-top:10px;">您的传承人入驻申请已提交，管理员正在全力审核中，请耐心等待。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const API = '/api';
+        let token = sessionStorage.getItem('token');
+        if (!token) { window.location.href = 'login.html'; }
+
+        async function api(url, options = {}) {
+            const defaultHeaders = { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' };
+            options.headers = { ...defaultHeaders, ...options.headers };
+            const res = await fetch(`${API}${url}`, options);
+            return res.json();
+        }
+
+        function showToast(message, type = 'info') {
+            const colors = { success: '#4CAF50', error: '#e74c3c', warning: '#f39c12', info: '#3498db' };
+            const toast = document.createElement('div');
+            toast.style.cssText = `position:fixed;top:20px;left:50%;transform:translateX(-50%);padding:10px 20px;background:${colors[type] || colors.info};color:white;border-radius:4px;font-size:13px;z-index:9999;box-shadow:0 2px 8px rgba(0,0,0,0.2);`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2500);
+        }
+
+        async function loadUserInfo() {
+            try {
+                const data = await api('/user/info');
+                if (data.code === 1) {
+                    const u = data.data;
+                    userInfo = u;
+                    document.getElementById('userName').textContent = u.username || '用户';
+                    document.getElementById('profileUsername').value = u.username || '';
+                    document.getElementById('profilePhone').value = u.phone || '';
+                    document.getElementById('profileEmail').value = u.email || '';
+                    document.getElementById('profileBio').value = u.bio || '';
+                    
+                    // 显示头像
+                    if (u.avatar) {
+                        document.getElementById('profileAvatarImg').src = u.avatar;
+                        document.getElementById('profileAvatarUrl').value = u.avatar;
+                    }
+                    
+                    // 如果已经是传承人或管理员，隐藏申请入口
+                    if (u.role !== 1) {
+                        document.getElementById('menu-apply').style.display = 'none';
+                    } else {
+                        checkApplyStatus();
+                    }
+                }
+            } catch(e) {}
+        }
+
+        async function checkApplyStatus() {
+            try {
+                const res = await api('/inheritor/profile');
+                if (res.code === 1 && res.data) {
+                    const apply = res.data;
+                    document.getElementById('apply-container').style.display = 'none';
+                    document.getElementById('apply-status').style.display = 'block';
+                    if (apply.status === 0) {
+                        document.getElementById('status-title').textContent = '申请审核中';
+                        document.getElementById('status-desc').textContent = '您的传承人入驻申请已提交，管理员正在全力审核中，请耐心等待。';
+                    } else if (apply.status === 2) {
+                        document.getElementById('status-title').textContent = '申请未通过';
+                        document.getElementById('status-desc').textContent = '很抱歉，您的传承人入驻申请未通过审核。您可以联系管理员了解详情。';
+                    }
+                } else {
+                    // 加载非遗项目列表供选择
+                    const cultures = await api('/culture/list');
+                    const select = document.getElementById('applyCultureId');
+                    select.innerHTML = (cultures.data || []).map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+                }
+            } catch(e) {}
+        }
+
+        async function submitApply() {
+            const name = document.getElementById('applyName').value.trim();
+            const cultureId = document.getElementById('applyCultureId').value;
+            const level = document.getElementById('applyLevel').value;
+            const background = document.getElementById('applyBackground').value.trim();
+            const intro = document.getElementById('applyIntro').value.trim();
+            
+            if (!name || !cultureId || !background || !intro) return alert('请完整填写申请信息');
+            
+            try {
+                const res = await api('/inheritor/apply', {
+                    method: 'POST',
+                    body: JSON.stringify({ name, cultureId, level, background, intro })
+                });
+                if (res.code === 1) {
+                    alert('申请提交成功！');
+                    checkApplyStatus();
+                } else {
+                    alert(res.msg);
+                }
+            } catch(e) { alert('提交失败'); }
+        }
+
+        async function loadStats() {
+            try {
+                const cultures = await api('/culture/list');
+                document.getElementById('statCultures').textContent = cultures.data?.length || 0;
+                document.getElementById('statVideos').textContent = '0';
+            } catch(e) {}
+        }
+
+        async function loadCultures() {
+            try {
+                const data = await api('/culture/list');
+                const list = data.data || [];
+                const html = list.map(c => `<div class="culture-card" onclick="viewCulture(${c.id})"><div class="culture-cover">${c.coverUrl ? `<img src="${c.coverUrl}" alt="${c.name}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none';this.parentElement.innerHTML='🏛️'">` : '🏛️'}</div><div class="culture-info"><h5>${c.name}</h5><p>${c.intro || '暂无介绍'}</p></div></div>`).join('');
+                document.getElementById('cultureList').innerHTML = html || '<div class="empty"><div class="icon">📚</div><p>暂无非遗项目</p></div>';
+                document.getElementById('hotCultures').innerHTML = list.slice(0, 6).map(c => `<div class="culture-card" onclick="viewCulture(${c.id})"><div class="culture-cover">${c.coverUrl ? `<img src="${c.coverUrl}" alt="${c.name}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none';this.parentElement.innerHTML='🏛️'">` : '🏛️'}</div><div class="culture-info"><h5>${c.name}</h5></div></div>`).join('') || '';
+            } catch(e) {}
+        }
+
+        async function searchCultures(keyword) {
+            try {
+                const data = await api('/culture/list');
+                const list = (data.data || []).filter(c => 
+                    c.name.toLowerCase().includes(keyword.toLowerCase()) || 
+                    (c.intro && c.intro.toLowerCase().includes(keyword.toLowerCase()))
+                );
+                const html = list.map(c => `<div class="culture-card" onclick="viewCulture(${c.id})"><div class="culture-cover">${c.coverUrl ? `<img src="${c.coverUrl}" alt="${c.name}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none';this.parentElement.innerHTML='🏛️'">` : '🏛️'}</div><div class="culture-info"><h5>${c.name}</h5><p>${c.intro || '暂无介绍'}</p></div></div>`).join('');
+                document.getElementById('cultureList').innerHTML = html || '<div class="empty"><div class="icon">📚</div><p>未找到相关项目</p></div>';
+            } catch(e) {}
+        }
+
+        async function loadVideos() {
+            try {
+                const [records, cultures] = await Promise.all([
+                    api('/user/learning-records'),
+                    api('/culture/list')
+                ]);
+                const cultureMap = {};
+                (cultures.data || []).forEach(c => cultureMap[c.id] = c);
+
+                const recordList = records.data || [];
+                if (recordList.length > 0) {
+                    let html = '';
+                    const seenCultureIds = new Set();
+                    for (const r of recordList) {
+                        if (seenCultureIds.has(r.cultureId)) continue;
+                        seenCultureIds.add(r.cultureId);
+                        const c = cultureMap[r.cultureId];
+                        if (!c) continue;
+                        const vData = await api(`/culture/${c.id}/videos`);
+                        const videos = vData.data || [];
+                        if (videos.length > 0) {
+                            html += `<div class="card" style="margin-bottom:15px">
+                                <div class="card-header" style="padding:12px 18px"><h4 style="font-size:14px">${c.name}</h4></div>
+                                <div class="card-body" style="padding:12px">
+                                    <div class="culture-grid">
+                                        ${videos.map(v => `
+                                            <div class="culture-card" onclick="viewVideo(${c.id}, ${v.id})">
+                                                <div class="culture-cover" style="height:100px">${v.coverUrl ? `<img src="${v.coverUrl}" alt="${v.title}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none';this.parentElement.innerHTML='🎥'">` : '🎥'}</div>
+                                                <div class="culture-info"><h5>${v.title}</h5><p style="font-size:11px">${v.description || ''}</p></div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            </div>`;
+                        }
+                    }
+                    if (!html) {
+                        const allVideos = [];
+                        for (const c of cultures.data || []) {
+                            const vData = await api(`/culture/${c.id}/videos`);
+                            (vData.data || []).forEach(v => allVideos.push({ ...v, culture: c }));
+                        }
+                        html = allVideos.length > 0 ? `<div class="culture-grid">
+                            ${allVideos.map(v => `
+                                <div class="culture-card" onclick="viewVideo(${v.culture.id}, ${v.id})">
+                                    <div class="culture-cover" style="height:100px">${v.coverUrl ? `<img src="${v.coverUrl}" alt="${v.title}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none';this.parentElement.innerHTML='🎥'">` : '🎥'}</div>
+                                    <div class="culture-info"><h5>${v.title}</h5><p style="font-size:11px">${v.description || ''}</p></div>
+                                </div>
+                            `).join('')}
+                        </div>` : '<div class="empty"><div class="icon">🎥</div><p>暂无视频</p></div>';
+                    }
+                    document.getElementById('videoList').innerHTML = html;
+                } else {
+                    const allVideos = [];
+                    for (const c of cultures.data || []) {
+                        const vData = await api(`/culture/${c.id}/videos`);
+                        (vData.data || []).forEach(v => allVideos.push({ ...v, culture: c }));
+                    }
+                    const html = allVideos.length > 0 ? `<div class="culture-grid">
+                        ${allVideos.map(v => `
+                            <div class="culture-card" onclick="viewVideo(${v.culture.id}, ${v.id})">
+                                <div class="culture-cover" style="height:100px">${v.coverUrl ? `<img src="${v.coverUrl}" alt="${v.title}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none';this.parentElement.innerHTML='🎥'">` : '🎥'}</div>
+                                <div class="culture-info"><h5>${v.title}</h5><p style="font-size:11px">${v.description || ''}</p></div>
+                            </div>
+                        `).join('')}
+                    </div>` : '<div class="empty"><div class="icon">🎥</div><p>暂无视频</p></div>';
+                    document.getElementById('videoList').innerHTML = html;
+                }
+            } catch(e) {}
+        }
+
+        function viewVideo(cultureId, videoId) {
+            api('/user/learning-records', {
+                method: 'POST',
+                body: JSON.stringify({
+                    cultureId: cultureId,
+                    videoId: videoId,
+                    duration: 30,
+                    progress: 0
+                })
+            });
+            window.location.href = `video-detail.html?id=${videoId}`;
+        }
+
+        function viewCulture(cultureId) {
+            window.location.href = `culture-detail.html?id=${cultureId}`;
+        }
+
+        async function loadMaterials() {
+            try {
+                const data = await api('/material/list');
+                const list = data.data || [];
+                document.getElementById('materialGrid').innerHTML = list.map(m => `
+                    <div class="culture-card">
+                        <div class="culture-cover">${m.imageUrl ? `<img src="${m.imageUrl}" alt="${m.name}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none';this.parentElement.innerHTML='📦'">` : '📦'}</div>
+                        <div class="culture-info">
+                            <h5>${m.name}</h5>
+                            <p>用途：${m.usage || '-'}</p>
+                            <p style="color:#666;font-size:11px">${m.description || ''}</p>
+                        </div>
+                    </div>
+                `).join('') || '<div class="empty"><div class="icon">📦</div><p>暂无材料</p></div>';
+            } catch(e) {}
+        }
+
+        async function loadChatRooms() {
+            try {
+                const data = await api('/chat/rooms');
+                const rooms = data.data || [];
+                document.getElementById('chatRooms').innerHTML = rooms.map(r => `
+                    <div style="padding:12px;border-bottom:1px solid var(--border);cursor:pointer" onclick="window.location.href='chat.html?roomId=${r.id}'">
+                        <h5 style="font-size:14px;color:var(--primary)">${r.name}</h5>
+                        <p style="font-size:12px;color:#999">${r.description || ''}</p>
+                    </div>
+                `).join('') || '<div class="empty"><div class="icon">💬</div><p>暂无聊天室</p></div>';
+            } catch(e) {}
+        }
+
+        async function loadRecommend() {
+            try {
+                const data = await api('/recommend/list');
+                const list = data.data || [];
+                if (list.length === 0) {
+                    const cultures = await api('/culture/list');
+                    const randomList = (cultures.data || []).slice(0, 6);
+                    document.getElementById('recommendList').innerHTML = randomList.map(c => `<div class="culture-card" onclick="viewCulture(${c.id})"><div class="culture-cover">${c.coverUrl ? `<img src="${c.coverUrl}" alt="${c.name}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none';this.parentElement.innerHTML='🏛️'">` : '🏛️'}</div><div class="culture-info"><h5>${c.name}</h5><p>${c.intro || '暂无介绍'}</p></div></div>`).join('') || '<div class="empty"><div class="icon">🎯</div><p>暂无推荐</p></div>';
+                } else {
+                    document.getElementById('recommendList').innerHTML = list.map(c => `<div class="culture-card" onclick="viewCulture(${c.id})"><div class="culture-cover">${c.coverUrl ? `<img src="${c.coverUrl}" alt="${c.name}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none';this.parentElement.innerHTML='🏛️'">` : '🏛️'}</div><div class="culture-info"><h5>${c.name}</h5><p>${c.intro || '暂无介绍'}</p></div></div>`).join('') || '<div class="empty"><div class="icon">🎯</div><p>暂无推荐</p></div>';
+                }
+            } catch(e) {}
+        }
+
+        async function updateProfile() {
+            const username = document.getElementById('profileUsername').value;
+            const email = document.getElementById('profileEmail').value;
+            const bio = document.getElementById('profileBio').value;
+            const avatar = document.getElementById('profileAvatarUrl').value;
+            try {
+                const data = await api('/user/update', { method: 'PUT', body: JSON.stringify({ username, email, bio, avatar }) });
+                alert(data.msg);
+                if (data.code === 1) loadUserInfo();
+            } catch(e) { alert('更新失败'); }
+        }
+
+        async function handleAvatarUpload(input) {
+            const file = input.files[0];
+            if (!file) return;
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            try {
+                const res = await fetch(`${API}/upload/avatar`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: formData
+                });
+                
+                const data = await res.json();
+                if (data.code === 1) {
+                    document.getElementById('profileAvatarUrl').value = data.data;
+                    document.getElementById('profileAvatarImg').src = data.data;
+                    alert('头像上传成功');
+                } else {
+                    alert('上传失败: ' + data.msg);
+                }
+            } catch (e) {
+                console.error('上传头像失败:', e);
+                alert('上传失败，请重试');
+            }
+        }
+
+        async function changePassword() {
+            const oldPassword = document.getElementById('oldPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            if (!oldPassword || !newPassword) { alert('请填写完整'); return; }
+            try {
+                const data = await api('/user/password', { method: 'PUT', body: JSON.stringify({ oldPassword, newPassword }) });
+                alert(data.msg);
+                if (data.code === 1) { document.getElementById('oldPassword').value = ''; document.getElementById('newPassword').value = ''; }
+            } catch(e) { alert('修改失败'); }
+        }
+
+        function switchPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+            document.getElementById(`page-${page}`).classList.add('active');
+            document.querySelector(`[data-page="${page}"]`).classList.add('active');
+            const titles = { home:'首页概览', cultures:'非遗文化', videos:'视频学习', materials:'材料查询', chat:'实时交流', recommend:'个性化推荐', favorites:'我的收藏', profile:'个人信息', notifications:'消息通知', comments:'我的评论', tags:'我的标签', apply:'申请传承人' };
+            document.getElementById('pageTitle').textContent = titles[page] || '';
+            if (page === 'home') { loadStats(); loadCultures(); }
+            if (page === 'cultures') loadCultures();
+            if (page === 'videos') loadVideos();
+            if (page === 'materials') loadMaterials();
+            if (page === 'chat') loadChatRooms();
+            if (page === 'recommend') loadRecommend();
+            if (page === 'favorites') loadFavorites();
+            if (page === 'notifications') loadNotifications();
+            if (page === 'comments') loadMyComments();
+            if (page === 'tags') loadTags();
+        }
+        
+        const FAVORITE_TYPES = { CULTURE: 1, INHERITOR: 2, VIDEO: 3, MATERIAL: 4 };
+        
+        async function loadFavorites() {
+            try {
+                const [cultureIds, inheritorIds, videoIds, materialIds] = await Promise.all([
+                    api(`/favorite/list?userId=${userInfo.id}&type=${FAVORITE_TYPES.CULTURE}`),
+                    api(`/favorite/list?userId=${userInfo.id}&type=${FAVORITE_TYPES.INHERITOR}`),
+                    api(`/favorite/list?userId=${userInfo.id}&type=${FAVORITE_TYPES.VIDEO}`),
+                    api(`/favorite/list?userId=${userInfo.id}&type=${FAVORITE_TYPES.MATERIAL}`)
+                ]);
+                
+                const [cultures, inheritors, videos, materials] = await Promise.all([
+                    api('/culture/list'),
+                    api('/inheritor/list'),
+                    api('/video/list'),
+                    api('/material/list')
+                ]);
+                
+                const favCultureIds = new Set(cultureIds.data || []);
+                const favInheritorIds = new Set(inheritorIds.data || []);
+                const favVideoIds = new Set(videoIds.data || []);
+                const favMaterialIds = new Set(materialIds.data || []);
+                
+                const favCultures = (cultures.data || []).filter(c => favCultureIds.has(c.id));
+                const favInheritors = (inheritors.data || []).filter(i => favInheritorIds.has(i.id));
+                const favVideos = (videos.data || []).filter(v => favVideoIds.has(v.id));
+                const favMaterials = (materials.data || []).filter(m => favMaterialIds.has(m.id));
+                
+                document.getElementById('favoriteCultures').innerHTML = favCultures.length > 0 ? favCultures.map(c => `
+                    <div class="culture-card" onclick="viewCulture(${c.id})">
+                        <div class="culture-cover">${c.coverUrl ? `<img src="${c.coverUrl}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none';this.parentElement.innerHTML='🏛️'">` : '🏛️'}</div>
+                        <div class="culture-info"><h5>${c.name}</h5><p>${c.intro || ''}</p></div>
+                    </div>
+                `).join('') : '<div class="empty"><div class="icon">⭐</div><p>暂无收藏的非遗项目</p></div>';
+                
+                document.getElementById('favoriteInheritors').innerHTML = favInheritors.length > 0 ? favInheritors.map(i => `
+                    <div class="culture-card">
+                        <div class="culture-cover">${i.avatarUrl ? `<img src="${i.avatarUrl}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none';this.parentElement.innerHTML='👤'">` : '👤'}</div>
+                        <div class="culture-info"><h5>${i.name}</h5><p>${i.level || ''}</p></div>
+                    </div>
+                `).join('') : '<div class="empty"><div class="icon">⭐</div><p>暂无收藏的传承人</p></div>';
+                
+                document.getElementById('favoriteVideos').innerHTML = favVideos.length > 0 ? favVideos.map(v => `
+                    <div class="culture-card" onclick="viewVideo(0, ${v.id})">
+                        <div class="culture-cover" style="height:100px">${v.coverUrl ? `<img src="${v.coverUrl}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none';this.parentElement.innerHTML='🎥'">` : '🎥'}</div>
+                        <div class="culture-info"><h5>${v.title}</h5><p>${v.description || ''}</p></div>
+                    </div>
+                `).join('') : '<div class="empty"><div class="icon">⭐</div><p>暂无收藏的视频</p></div>';
+                
+                document.getElementById('favoriteMaterials').innerHTML = favMaterials.length > 0 ? favMaterials.map(m => `
+                    <div class="culture-card">
+                        <div class="culture-cover">${m.imageUrl ? `<img src="${m.imageUrl}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none';this.parentElement.innerHTML='📦'">` : '📦'}</div>
+                        <div class="culture-info"><h5>${m.name}</h5><p>${m.usage || ''}</p></div>
+                    </div>
+                `).join('') : '<div class="empty"><div class="icon">⭐</div><p>暂无收藏的材料</p></div>';
+            } catch(e) {}
+        }
+        
+        async function toggleFavorite(type, targetId) {
+            if (!userInfo || !userInfo.id) return;
+            try {
+                const res = await api('/favorite/toggle', {
+                    method: 'POST',
+                    body: JSON.stringify({ userId: userInfo.id, type, targetId })
+                });
+                alert(res.msg);
+                if (res.code === 1 && document.getElementById('page-favorites').classList.contains('active')) {
+                    loadFavorites();
+                }
+            } catch(e) { alert('操作失败'); }
+        }
+
+        async function searchMaterials(keyword) {
+            try {
+                const data = await api('/material/list');
+                const list = (data.data || []).filter(m => 
+                    m.name.toLowerCase().includes(keyword.toLowerCase()) || 
+                    (m.usage && m.usage.toLowerCase().includes(keyword.toLowerCase())) ||
+                    (m.description && m.description.toLowerCase().includes(keyword.toLowerCase()))
+                );
+                document.getElementById('materialGrid').innerHTML = list.map(m => `
+                    <div class="culture-card">
+                        <div class="culture-cover">${m.imageUrl ? `<img src="${m.imageUrl}" alt="${m.name}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none';this.parentElement.innerHTML='📦'">` : '📦'}</div>
+                        <div class="culture-info">
+                            <h5>${m.name}</h5>
+                            <p>用途：${m.usage || '-'}</p>
+                            <p style="color:#666;font-size:11px">${m.description || ''}</p>
+                        </div>
+                    </div>
+                `).join('') || '<div class="empty"><div class="icon">📦</div><p>未找到相关材料</p></div>';
+            } catch(e) {}
+        }
+
+        async function loadNotifications() {
+            try {
+                const data = await api('/notification/list');
+                const list = data.data || [];
+                document.getElementById('notificationList').innerHTML = list.length > 0 ? list.map(n => `
+                    <div style="padding:12px;border-bottom:1px solid var(--border);background:${n.isRead === 0 ? '#fffbe6' : 'white'}">
+                        <h5 style="font-size:14px;color:var(--primary);margin-bottom:5px">${n.title}</h5>
+                        <p style="font-size:13px;color:#666">${n.content}</p>
+                        <p style="font-size:11px;color:#999;margin-top:5px">${n.createTime}</p>
+                        ${n.isRead === 0 ? `<button class="btn btn-primary" style="font-size:11px;margin-top:8px" onclick="markNotificationRead(${n.id})">标为已读</button>` : ''}
+                    </div>
+                `).join('') : '<div class="empty"><div class="icon">🔔</div><p>暂无通知</p></div>';
+            } catch(e) {}
+        }
+
+        async function markNotificationRead(id) {
+            try {
+                const data = await api(`/notification/read/${id}`, { method: 'POST' });
+                if (data.code === 1) {
+                    loadNotifications();
+                    loadNotificationCount();
+                }
+            } catch(e) {}
+        }
+
+        async function markAllNotificationsRead() {
+            try {
+                const data = await api('/notification/read/all', { method: 'POST' });
+                if (data.code === 1) {
+                    loadNotifications();
+                    loadNotificationCount();
+                }
+            } catch(e) {}
+        }
+
+        async function loadNotificationCount() {
+            try {
+                const data = await api('/notification/unread/count');
+                const count = data.data?.count || 0;
+                const badge = document.getElementById('notificationBadge');
+                if (count > 0) {
+                    badge.textContent = count;
+                    badge.style.display = 'inline';
+                } else {
+                    badge.style.display = 'none';
+                }
+            } catch(e) {}
+        }
+
+        async function loadMyComments() {
+            try {
+                const data = await api('/comment/my/list');
+                const groups = data.data || [];
+                const container = document.getElementById('myCommentsList');
+
+                if (groups.length === 0) {
+                    container.innerHTML = '<div class="empty"><div class="icon">💬</div><p>暂无评论</p></div>';
+                    return;
+                }
+
+                container.innerHTML = groups.map(group => {
+                    const targetType = group.targetType;
+                    const targetId = group.targetId;
+                    const groupName = group.groupName || '未知内容';
+                    const comments = group.comments || [];
+
+                    // 根据类型生成跳转链接
+                    let linkUrl = '#';
+                    if (targetType === 'culture') linkUrl = `culture-detail.html?id=${targetId}`;
+                    else if (targetType === 'inheritor') linkUrl = `inheritor-detail.html?id=${targetId}`;
+                    else if (targetType === 'video') linkUrl = `video-detail.html?id=${targetId}`;
+
+                    return `
+                        <div style="margin-bottom:16px;border:1px solid var(--border);border-radius:8px;overflow:hidden;">
+                            <div style="padding:10px 14px;background:#f8f9fa;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;">
+                                <span style="font-size:16px;">📁</span>
+                                <a href="${linkUrl}" style="font-size:14px;font-weight:500;color:var(--primary);text-decoration:none;">${escapeHtml(groupName)}</a>
+                                <span style="font-size:12px;color:#999;margin-left:auto;">${comments.length} 条评论</span>
+                            </div>
+                            <div>
+                                ${comments.map(c => `
+                                    <div style="padding:12px 14px;border-bottom:1px solid #f0f0f0;${c.parentId ? 'padding-left:30px;background:#fafafa;' : ''}">
+                                        ${c.parentId ? '<div style="font-size:11px;color:#999;margin-bottom:4px;">↳ 回复</div>' : ''}
+                                        <p style="font-size:13px;color:#333;line-height:1.6;">${escapeHtml(c.content)}</p>
+                                        <div style="display:flex;align-items:center;gap:12px;margin-top:8px;">
+                                            <span style="font-size:11px;color:#999;">${formatTime(c.createTime)}</span>
+                                            <span style="font-size:11px;color:#999;">👍 ${c.likes || 0}</span>
+                                            <button style="background:none;border:none;color:#e74c3c;font-size:11px;cursor:pointer;margin-left:auto;" onclick="deleteMyComment(${c.id})">删除</button>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch(e) {
+                console.error('加载评论失败:', e);
+                document.getElementById('myCommentsList').innerHTML = '<div class="empty"><div class="icon">💬</div><p>加载失败，请稍后重试</p></div>';
+            }
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function formatTime(timeStr) {
+            if (!timeStr) return '';
+            const date = new Date(timeStr);
+            return date.toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+        }
+
+        async function deleteMyComment(id) {
+            if (!confirm('确定删除该评论？')) return;
+            try {
+                const data = await api(`/comment/${id}`, { method: 'DELETE' });
+                if (data.code === 1) {
+                    showToast('删除成功', 'success');
+                    loadMyComments();
+                } else {
+                    showToast(data.msg || '删除失败', 'warning');
+                }
+            } catch(e) {
+                showToast('删除失败', 'error');
+            }
+        }
+
+        async function likeComment(id) {
+            try {
+                await api(`/comment/like/${id}`, { method: 'POST' });
+                loadMyComments();
+            } catch(e) {}
+        }
+
+        async function deleteComment(id) {
+            if (!confirm('确定删除该评论？')) return;
+            try {
+                const data = await api(`/comment/${id}`, { method: 'DELETE' });
+                if (data.code === 1) {
+                    loadMyComments();
+                }
+            } catch(e) {}
+        }
+
+        async function loadTags() {
+            try {
+                const data = await api('/user/tag/list');
+                const tags = data.data || [];
+                document.getElementById('tagEmpty').style.display = tags.length === 0 ? 'block' : 'none';
+                document.getElementById('tagList').innerHTML = tags.map(t => `
+                    <div style="padding:6px 12px;background:#f5f5f5;border-radius:20px;font-size:13px;display:flex;align-items:center;gap:8px">
+                        ${t.tag || t.tagName}
+                        <button style="background:none;border:none;color:#999;cursor:pointer" onclick="removeTag(${t.id})">×</button>
+                    </div>
+                `).join('');
+            } catch(e) {}
+        }
+
+        async function addTagFromInput() {
+            const input = document.getElementById('tagInput');
+            const tagName = input.value.trim();
+            if (!tagName) {
+                showToast('请输入标签名称', 'warning');
+                return;
+            }
+            await addTag(tagName);
+            input.value = '';
+        }
+
+        async function addTag(tagName) {
+            try {
+                const data = await api('/user/tag/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `tagName=${encodeURIComponent(tagName)}`
+                });
+                if (data.code === 1) {
+                    loadTags();
+                    showToast('标签添加成功', 'success');
+                } else {
+                    showToast(data.msg || '添加失败', 'warning');
+                }
+            } catch(e) {
+                showToast('添加失败', 'error');
+            }
+        }
+
+        async function removeTag(tagId) {
+            try {
+                const data = await api(`/user/tag/${tagId}`, { method: 'DELETE' });
+                if (data.code === 1) {
+                    loadTags();
+                }
+            } catch(e) {}
+        }
+
+        function logout() {
+            sessionStorage.removeItem('token');
+            sessionStorage.removeItem('currentUserId');
+            sessionStorage.removeItem('currentUsername');
+            window.location.href = '../portal.html';
+        }
+
+        loadUserInfo();
+        loadStats();
+        loadCultures();
+        loadNotificationCount();
+    </script>
+</body>
+</html>

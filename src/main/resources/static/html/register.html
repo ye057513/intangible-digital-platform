@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册 - 非遗数字化传承平台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #8B4513;
+            --primary-light: #A0522D;
+            --secondary: #DAA520;
+            --dark: #2C1810;
+            --light: #FFF8DC;
+            --text: #333;
+            --error: #e74c3c;
+            --success: #27ae60;
+        }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, var(--dark) 0%, var(--primary) 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .register-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            width: 900px;
+            max-width: 100%;
+            display: flex;
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .register-banner {
+            flex: 1;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            padding: 60px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+        }
+        .banner-icon { font-size: 80px; margin-bottom: 30px; }
+        .register-banner h2 { font-size: 28px; margin-bottom: 15px; letter-spacing: 3px; }
+        .register-banner p { font-size: 14px; opacity: 0.8; line-height: 1.8; }
+        .register-form { flex: 1; padding: 50px 50px; }
+        .register-form h3 { font-size: 26px; color: var(--primary); margin-bottom: 10px; }
+        .register-form .subtitle { color: #999; margin-bottom: 30px; font-size: 14px; }
+        .form-row { display: flex; gap: 15px; }
+        .form-row .form-group { flex: 1; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; color: var(--text); font-weight: 500; font-size: 14px; }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(139,69,19,0.1);
+        }
+        .btn-register {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 2px;
+            margin-top: 10px;
+        }
+        .btn-register:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(139,69,19,0.3);
+        }
+        .btn-register:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+        .login-link { text-align: center; margin-top: 20px; font-size: 14px; color: #666; }
+        .login-link a { color: var(--primary); text-decoration: none; font-weight: 500; }
+        .login-link a:hover { text-decoration: underline; }
+        .message { padding: 12px 18px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; display: none; }
+        .message.error { background: #fee; color: var(--error); border: 1px solid #fcc; display: block; }
+        .message.success { background: #efe; color: var(--success); border: 1px solid #cfc; display: block; }
+        @media (max-width: 768px) {
+            .register-container { flex-direction: column; }
+            .register-banner { padding: 30px; }
+            .register-form { padding: 30px; }
+            .form-row { flex-direction: column; gap: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <div class="register-banner">
+            <div class="banner-icon">📝</div>
+            <h2>加入非遗传承</h2>
+            <p>注册成为平台用户<br>开启非遗文化学习之旅</p>
+        </div>
+        <div class="register-form">
+            <h3>创建账号</h3>
+            <p class="subtitle">请填写以下信息完成注册</p>
+            <div id="message" class="message"></div>
+            <form id="registerForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>手机号</label>
+                        <input type="tel" id="phone" placeholder="请输入手机号" required>
+                    </div>
+                    <div class="form-group">
+                        <label>用户名</label>
+                        <input type="text" id="username" placeholder="请输入用户名" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>密码</label>
+                        <input type="password" id="password" placeholder="至少6位，含字母和数字" required>
+                    </div>
+                    <div class="form-group">
+                        <label>邮箱</label>
+                        <input type="email" id="email" placeholder="请输入邮箱" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>注册身份</label>
+                    <select id="role" required onchange="toggleInheritorFields()">
+                        <option value="1">普通用户 - 浏览学习非遗文化</option>
+                        <option value="2">非遗传承人 - 发布内容、管理协作房间</option>
+                    </select>
+                </div>
+                <div id="inheritorFields" style="display:none;">
+                    <div class="form-group">
+                        <label>传承人姓名</label>
+                        <input type="text" id="inheritorName" placeholder="请输入真实姓名">
+                    </div>
+                    <div class="form-group">
+                        <label>关联非遗类别</label>
+                        <select id="cultureId">
+                            <option value="">请选择关联的非遗类别</option>
+                            <option value="民间艺术">民间艺术</option>
+                            <option value="传统戏剧">传统戏剧</option>
+                            <option value="传统技艺">传统技艺</option>
+                            <option value="传统医药">传统医药</option>
+                            <option value="民俗">民俗</option>
+                            <option value="传统音乐">传统音乐</option>
+                            <option value="传统舞蹈">传统舞蹈</option>
+                            <option value="传统美术">传统美术</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>传承人简介</label>
+                        <textarea id="inheritorIntro" placeholder="请介绍您的传承背景和技艺"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>传承级别</label>
+                        <select id="inheritorLevel">
+                            <option value="">请选择级别</option>
+                            <option value="国家级">国家级</option>
+                            <option value="省级">省级</option>
+                            <option value="市级">市级</option>
+                            <option value="区县级">区县级</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn-register" id="registerBtn">注 册</button>
+            </form>
+            <div class="login-link">
+                已有账号？<a href="login.html">立即登录</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const phone = document.getElementById('phone').value.trim();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const email = document.getElementById('email').value.trim();
+            const role = parseInt(document.getElementById('role').value);
+            const btn = document.getElementById('registerBtn');
+            const msgEl = document.getElementById('message');
+
+            if (!phone || !username || !password || !email) {
+                showMessage('请填写完整信息', 'error');
+                return;
+            }
+
+            if (role === 2) {
+                const inheritorName = document.getElementById('inheritorName').value.trim();
+                const cultureId = document.getElementById('cultureId').value;
+                if (!inheritorName || !cultureId) {
+                    showMessage('请填写完整的传承人信息', 'error');
+                    return;
+                }
+            }
+
+            btn.disabled = true;
+            btn.textContent = '注册中...';
+
+            const requestBody = { phone, username, password, email, role };
+            if (role === 2) {
+                const inheritorName = document.getElementById('inheritorName').value.trim();
+                requestBody.inheritorName = inheritorName;
+                requestBody.username = inheritorName; // 传承人用户名绑定为传承人姓名
+                requestBody.cultureType = document.getElementById('cultureId').value;
+                requestBody.inheritorIntro = document.getElementById('inheritorIntro').value.trim();
+                requestBody.inheritorLevel = document.getElementById('inheritorLevel').value;
+            }
+
+            try {
+                const res = await fetch('/api/user/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(requestBody)
+                });
+                const data = await res.json();
+
+                if (data.code === 1) {
+                    if (role === 2) {
+                        showMessage('注册成功，请等待管理员审核后登录', 'success');
+                        setTimeout(() => { window.location.href = 'login.html'; }, 2000);
+                    } else {
+                        showMessage('注册成功，正在跳转登录...', 'success');
+                        setTimeout(() => { window.location.href = 'login.html'; }, 1500);
+                    }
+                } else {
+                    showMessage(data.msg || '注册失败', 'error');
+                }
+            } catch (err) {
+                showMessage('网络错误，请稍后重试', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '注 册';
+            }
+        });
+
+        function showMessage(text, type) {
+            const el = document.getElementById('message');
+            el.textContent = text;
+            el.className = `message ${type}`;
+        }
+
+        function toggleInheritorFields() {
+            const role = parseInt(document.getElementById('role').value);
+            document.getElementById('inheritorFields').style.display = role === 2 ? 'block' : 'none';
+        }
+
+        async function loadCultures() {
+            try {
+                const res = await fetch('/api/culture/list');
+                const data = await res.json();
+                if (data.code === 1) {
+                    const select = document.getElementById('cultureId');
+                    data.data.forEach(c => {
+                        const opt = document.createElement('option');
+                        opt.value = c.id;
+                        opt.textContent = c.name;
+                        select.appendChild(opt);
+                    });
+                }
+            } catch(e) {}
+        }
+
+        loadCultures();
+    </script>
+</body>
+</html>

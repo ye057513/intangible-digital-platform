@@ -1,0 +1,38 @@
+server:
+  port: 8081 # 后端端口
+  tomcat:
+    connection-timeout: 600000 # 连接超时时间（毫秒）
+    max-http-form-post-size: 524288000 # 最大POST大小（500MB）
+
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 适配MySQL 9.6.0，添加ssl=false避免连接警告
+    url: jdbc:mysql://localhost:3306/intangible_culture_digital?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&ssl=false&allowPublicKeyRetrieval=true
+    username: root # 你的MySQL用户名
+    password: YOUR_DB_PASSWORD # 替换为你的MySQL root密码
+  # 文件上传大小限制
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 500MB # 单文件最大500MB
+      max-request-size: 500MB # 单次请求最大500MB
+      file-size-threshold: 2KB
+      resolve-lazily: true
+  # 静态资源访问（让上传的文件能通过URL访问）
+  web:
+    resources:
+      static-locations: file:./upload/,classpath:/static/
+
+# MyBatis-Plus配置
+mybatis-plus:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.digital.culture.entity
+  configuration:
+    map-underscore-to-camel-case: true # 下划线转驼峰
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl # 打印SQL日志（方便调试）
+
+# JWT配置
+jwt:
+  secret: YOUR_JWT_SECRET # 自定义密钥（越长越安全）
+  expire: 86400 # token有效期24小时

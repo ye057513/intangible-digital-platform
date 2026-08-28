@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 非遗数字化传承平台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #8B4513;
+            --primary-light: #A0522D;
+            --secondary: #DAA520;
+            --dark: #2C1810;
+            --light: #FFF8DC;
+            --gray: #F5F5DC;
+            --text: #333;
+            --error: #e74c3c;
+            --success: #27ae60;
+        }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, var(--dark) 0%, var(--primary) 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .login-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            width: 900px;
+            max-width: 100%;
+            display: flex;
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .login-banner {
+            flex: 1;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            padding: 60px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+        }
+        .banner-icon { font-size: 80px; margin-bottom: 30px; }
+        .login-banner h2 { font-size: 28px; margin-bottom: 15px; letter-spacing: 3px; }
+        .login-banner p { font-size: 14px; opacity: 0.8; line-height: 1.8; }
+        .login-form { flex: 1; padding: 60px 50px; }
+        .login-form h3 { font-size: 26px; color: var(--primary); margin-bottom: 10px; }
+        .login-form .subtitle { color: #999; margin-bottom: 40px; font-size: 14px; }
+        .form-group { margin-bottom: 25px; }
+        .form-group label { display: block; margin-bottom: 8px; color: var(--text); font-weight: 500; font-size: 14px; }
+        .form-group input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+        .form-group input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(139,69,19,0.1);
+        }
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        .form-options label { display: flex; align-items: center; gap: 8px; cursor: pointer; color: #666; }
+        .form-options a { color: var(--primary); text-decoration: none; }
+        .btn-login {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 2px;
+        }
+        .btn-login:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(139,69,19,0.3);
+        }
+        .btn-login:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+        .register-link { text-align: center; margin-top: 25px; font-size: 14px; color: #666; }
+        .register-link a { color: var(--primary); text-decoration: none; font-weight: 500; }
+        .register-link a:hover { text-decoration: underline; }
+        .message { padding: 12px 18px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; display: none; }
+        .message.error { background: #fee; color: var(--error); border: 1px solid #fcc; display: block; }
+        .message.success { background: #efe; color: var(--success); border: 1px solid #cfc; display: block; }
+        @media (max-width: 768px) {
+            .login-container { flex-direction: column; }
+            .login-banner { padding: 40px 30px; }
+            .login-form { padding: 40px 30px; }
+            .banner-icon { font-size: 60px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-banner">
+            <div class="banner-icon">🏮</div>
+            <h2>欢迎回来</h2>
+            <p>登录非遗数字化传承平台<br>探索千年文化瑰宝</p>
+        </div>
+        <div class="login-form">
+            <h3>账号登录</h3>
+            <p class="subtitle">请输入您的账号信息</p>
+            <div id="message" class="message"></div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>账号/手机号</label>
+                    <input type="text" id="account" placeholder="请输入账号或手机号" required>
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" id="password" placeholder="请输入密码" required>
+                </div>
+                <div class="form-options">
+                    <label><input type="checkbox" id="remember"> 记住我</label>
+                    <a href="javascript:void(0)" onclick="showResetModal()">忘记密码？</a>
+                </div>
+                <button type="submit" class="btn-login" id="loginBtn">登 录</button>
+            </form>
+            <div class="register-link">
+                还没有账号？<a href="register.html">立即注册</a> | <a href="../portal.html">返回首页</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 重置密码弹窗 -->
+    <div id="resetModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; align-items:center; justify-content:center;">
+        <div style="background:white; padding:40px; border-radius:20px; width:450px; box-shadow:0 10px 30px rgba(0,0,0,0.2);">
+            <h3 style="color:var(--primary); margin-bottom:10px;">重置密码</h3>
+            <p style="color:#666; font-size:14px; margin-bottom:30px;">请填写以下信息以验证身份并重置密码</p>
+            <div id="resetMessage" class="message"></div>
+            <div class="form-group">
+                <label>账号</label>
+                <input type="text" id="resetAccount" placeholder="请输入您的账号">
+            </div>
+            <div class="form-group">
+                <label>注册手机号</label>
+                <input type="text" id="resetPhone" placeholder="请输入注册时填写的手机号">
+            </div>
+            <div class="form-group">
+                <label>新密码</label>
+                <input type="password" id="resetNewPassword" placeholder="请输入新密码（至少6位，含字母数字）">
+            </div>
+            <div style="display:flex; gap:15px; margin-top:30px;">
+                <button onclick="hideResetModal()" style="flex:1; padding:12px; background:#eee; border:none; border-radius:10px; cursor:pointer;">取消</button>
+                <button onclick="handleResetPassword()" id="resetBtn" style="flex:2; padding:12px; background:var(--primary); color:white; border:none; border-radius:10px; cursor:pointer;">重置密码</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+
+        function showResetModal() {
+            document.getElementById('resetModal').style.display = 'flex';
+        }
+
+        function hideResetModal() {
+            document.getElementById('resetModal').style.display = 'none';
+        }
+
+        async function handleResetPassword() {
+            const account = document.getElementById('resetAccount').value.trim();
+            const phone = document.getElementById('resetPhone').value.trim();
+            const newPassword = document.getElementById('resetNewPassword').value;
+            const btn = document.getElementById('resetBtn');
+            const msgEl = document.getElementById('resetMessage');
+
+            if (!account || !phone || !newPassword) {
+                showResetMessage('请填写完整信息', 'error');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = '重置中...';
+
+            try {
+                const res = await fetch(`${API_BASE}/user/password/reset`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ account, phone, newPassword })
+                });
+                const data = await res.json();
+                if (data.code === 1) {
+                    showResetMessage('密码重置成功，请重新登录', 'success');
+                    setTimeout(() => {
+                        hideResetModal();
+                        location.reload();
+                    }, 2000);
+                } else {
+                    showResetMessage(data.msg || '重置失败', 'error');
+                }
+            } catch (e) {
+                showResetMessage('网络错误，请稍后再试', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '重置密码';
+            }
+        }
+
+        function showResetMessage(text, type) {
+            const el = document.getElementById('resetMessage');
+            el.textContent = text;
+            el.className = 'message ' + type;
+            el.style.display = 'block';
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const account = document.getElementById('account').value.trim();
+            const password = document.getElementById('password').value;
+            const btn = document.getElementById('loginBtn');
+            const msgEl = document.getElementById('message');
+
+            if (!account || !password) {
+                showMessage('请填写完整信息', 'error');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = '登录中...';
+
+            try {
+                const res = await fetch(`${API_BASE}/user/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ account, password })
+                });
+                const data = await res.json();
+
+                if (data.code === 1) {
+                    const token = data.data;
+
+                    try {
+                        const parts = token.split('.');
+                        const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+                        const jsonStr = decodeURIComponent(escape(atob(base64)));
+                        const payload = JSON.parse(jsonStr);
+                        const userId = payload.sub;
+                        const username = payload.username || 'user';
+
+                        // 使用 sessionStorage 存储登录状态（会话级，关闭标签页即清除）
+                        sessionStorage.setItem('token', token);
+                        sessionStorage.setItem('currentUserId', userId);
+                        sessionStorage.setItem('currentUsername', username);
+                    } catch(e) { console.error('Token parse error:', e); }
+                    
+                    showMessage('登录成功，正在跳转...', 'success');
+                    setTimeout(() => {
+                        try {
+                            const parts = token.split('.');
+                            const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+                            const jsonStr = decodeURIComponent(escape(atob(base64)));
+                            const payload = JSON.parse(jsonStr);
+                            const role = payload.role;
+                            const adminType = payload.adminType;
+                            console.log('Login payload:', payload);
+                            if (role === 3) {
+                                const effectiveAdminType = (adminType === 1 || adminType === null || adminType === undefined) ? 1 : adminType;
+                                if (effectiveAdminType === 1) {
+                                    window.location.href = 'admin.html';
+                                } else if (effectiveAdminType === 2) {
+                                    window.location.href = 'manager-dashboard.html';
+                                } else {
+                                    window.location.href = 'admin.html';
+                                }
+                            } else if (role === 2) {
+                                window.location.href = 'inheritor-dashboard.html';
+                            } else {
+                                window.location.href = 'user-dashboard.html';
+                            }
+                        } catch(e) {
+                            window.location.href = 'user-dashboard.html';
+                        }
+                    }, 1000);
+                } else {
+                    showMessage(data.msg || '登录失败', 'error');
+                }
+            } catch (err) {
+                showMessage('网络错误，请稍后重试', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '登 录';
+            }
+        });
+
+        function showMessage(text, type) {
+            const el = document.getElementById('message');
+            el.textContent = text;
+            el.className = `message ${type}`;
+        }
+    </script>
+</body>
+</html>

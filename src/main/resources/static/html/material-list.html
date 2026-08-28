@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>材料查询 - 非遗数字化传承平台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --primary: #8B4513; --secondary: #DAA520; --dark: #2C1810; --light: #FFF8DC; --text: #333; --text-light: #666; --border: #e0e0e0; --error: #e74c3c; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: var(--light); color: var(--text); }
+        .top-bar { background: var(--dark); color: rgba(255,255,255,0.7); padding: 8px 40px; display: flex; justify-content: space-between; font-size: 13px; }
+        .top-bar a { color: rgba(255,255,255,0.7); text-decoration: none; }
+        .top-bar a:hover { color: white; }
+        .header { background: linear-gradient(135deg, var(--dark) 0%, var(--primary) 100%); color: white; padding: 25px 40px; display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { font-size: 24px; letter-spacing: 2px; }
+        .header-actions { display: flex; gap: 12px; align-items: center; }
+        .btn { padding: 10px 22px; border: none; border-radius: 25px; cursor: pointer; font-size: 14px; font-weight: 500; text-decoration: none; display: inline-block; transition: all 0.3s; }
+        .btn-primary { background: var(--secondary); color: var(--dark); }
+        .btn-primary:hover { background: #FFD700; transform: translateY(-2px); }
+        .btn-outline { background: transparent; color: white; border: 1px solid rgba(255,255,255,0.5); }
+        .btn-outline:hover { background: rgba(255,255,255,0.1); }
+        .user-menu { position: relative; }
+        .user-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--secondary); color: var(--dark); display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: bold; font-size: 16px; border: 2px solid rgba(255,255,255,0.2); transition: all 0.3s; }
+        .user-avatar:hover { transform: scale(1.05); border-color: white; }
+        .user-dropdown { position: absolute; top: 50px; right: 0; background: white; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); min-width: 180px; display: none; z-index: 100; border: 1px solid var(--border); overflow: hidden; }
+        .user-dropdown.show { display: block; }
+        .user-dropdown-item { padding: 12px 20px; color: #333 !important; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 10px; font-size: 14px; text-decoration: none; }
+        .user-dropdown-item:hover { background: var(--light); color: var(--primary) !important; }
+        .user-dropdown-item.danger { color: #e74c3c !important; }
+        .user-info { padding: 15px 20px; border-bottom: 1px solid #eee; background: #fcfaf5; }
+        .user-info .name { font-weight: 600; color: #333; font-size: 15px; }
+        .user-info .role { font-size: 12px; color: #888; margin-top: 4px; }
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 25px; }
+        .card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.08); transition: all 0.3s ease; cursor: pointer; }
+        .card:hover { transform: translateY(-6px); box-shadow: 0 12px 28px rgba(155,89,182,0.18); }
+        .card-cover { height: 140px; background: linear-gradient(135deg, #9b59b6, #8e44ad); display: flex; align-items: center; justify-content: center; font-size: 50px; color: white; }
+        .card-info { padding: 22px; }
+        .card-info h4 { font-size: 17px; margin-bottom: 10px; color: var(--text); }
+        .card-info p { color: var(--text-light); font-size: 14px; line-height: 1.7; margin-bottom: 4px; }
+        .card-meta { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 13px; color: #999; display: flex; justify-content: space-between; }
+        .empty-state { text-align: center; padding: 80px 20px; color: #999; grid-column: 1/-1; }
+        .empty-state .icon { font-size: 70px; margin-bottom: 20px; }
+        @media (max-width: 768px) {
+            .grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+            .header { flex-direction: column; text-align: center; gap: 15px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar"><span>欢迎来到非遗数字化文化传播平台</span><div><a href="../portal.html">返回首页</a></div></div>
+    <header class="header">
+        <h1>📦 材料查询</h1>
+        <div class="header-actions" id="headerActions">
+            <a href="login.html" class="btn btn-outline">登录</a>
+            <a href="register.html" class="btn btn-primary">注册</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="grid" id="materialGrid"></div>
+    </div>
+
+    <script>
+        const API = 'http://localhost:8081/api';
+
+        function checkLoginStatus() {
+            const token = sessionStorage.getItem('token');
+            const headerActions = document.getElementById('headerActions');
+
+            if (token) {
+                try {
+                    const parts = token.split('.');
+                    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+                    const jsonStr = decodeURIComponent(escape(atob(base64)));
+                    const payload = JSON.parse(jsonStr);
+                    const username = payload.username || '用户';
+                    const roleNames = { 1: '普通用户', 2: '非遗传承人', 3: '管理员' };
+                    const roleName = roleNames[payload.role] || '用户';
+                    const initial = username.charAt(0).toUpperCase();
+
+                    headerActions.innerHTML = `
+                        <div class="user-menu">
+                            <div class="user-avatar" onclick="toggleUserMenu()">${initial}</div>
+                            <div class="user-dropdown" id="userDropdown">
+                                <div class="user-info">
+                                    <div class="name">${username}</div>
+                                    <div class="role">${roleName}</div>
+                                </div>
+                                <div class="user-dropdown-item" onclick="goToDashboard()">👤 个人中心</div>
+                                <div class="user-dropdown-item" onclick="goToChat()">💬 聊天消息</div>
+                                <div class="user-dropdown-item danger" onclick="handleLogout()">🚪 退出登录</div>
+                            </div>
+                        </div>
+                    `;
+                } catch(e) {}
+            } else {
+                headerActions.innerHTML = `
+                    <a href="login.html" class="btn btn-outline">登录</a>
+                    <a href="register.html" class="btn btn-primary">注册</a>
+                `;
+            }
+        }
+
+        function toggleUserMenu() {
+            document.getElementById('userDropdown')?.classList.toggle('show');
+        }
+
+        function goToDashboard() {
+            const token = sessionStorage.getItem('token');
+            if (!token) { window.location.href = 'login.html'; return; }
+            try {
+                const parts = token.split('.');
+                const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+                const jsonStr = decodeURIComponent(escape(atob(base64)));
+                const payload = JSON.parse(jsonStr);
+                if (payload.role === 3) {
+                    const effectiveAdminType = (payload.adminType === 1 || payload.adminType == null) ? 1 : payload.adminType;
+                    window.location.href = effectiveAdminType === 1 ? 'admin.html' : 'manager-dashboard.html';
+                } else if (payload.role === 2) window.location.href = 'inheritor-dashboard.html';
+                else window.location.href = 'user-dashboard.html';
+            } catch(e) { window.location.href = 'login.html'; }
+        }
+
+        function goToChat() { window.location.href = 'chat.html'; }
+
+        function goToDetail(materialId) {
+            window.location.href = `material-detail.html?id=${materialId}`;
+        }
+
+        function handleLogout() {
+            sessionStorage.removeItem('token');
+            sessionStorage.removeItem('currentUserId');
+            sessionStorage.removeItem('currentUsername');
+            window.location.reload();
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.user-menu')) document.getElementById('userDropdown')?.classList.remove('show');
+        });
+
+        async function loadMaterials() {
+            const grid = document.getElementById('materialGrid');
+            grid.innerHTML = '<div class="empty-state"><div class="icon">⏳</div><p>加载中...</p></div>';
+
+            try {
+                // 并行获取材料列表和非遗项目列表
+                const [materialRes, cultureRes] = await Promise.all([
+                    fetch(`${API}/material/list`),
+                    fetch(`${API}/culture/list`)
+                ]);
+                
+                const materialData = await materialRes.json();
+                const cultureData = await cultureRes.json();
+
+                if (materialData.code === 1 && materialData.data && materialData.data.length > 0) {
+                    // 构建 cultureId -> name 的映射
+                    let cultureMap = {};
+                    if (cultureData.code === 1 && cultureData.data) {
+                        cultureData.data.forEach(c => { cultureMap[c.id] = c.name; });
+                    }
+
+                    // 为每个材料关联 cultureName
+                    const materialsWithCultureName = materialData.data.map(m => ({
+                        ...m,
+                        cultureName: cultureMap[m.cultureId] || '未分类',
+                        materialUsage: m.usage || m.materialUsage,
+                        materialDescription: m.description || m.materialDescription
+                    }));
+
+                    renderMaterials(materialsWithCultureName);
+                } else {
+                    renderSampleMaterials();
+                }
+            } catch(err) {
+                console.error('Load materials error:', err);
+                renderSampleMaterials();
+            }
+        }
+
+        function renderMaterials(materials) {
+            const grid = document.getElementById('materialGrid');
+            grid.innerHTML = materials.map(m => `
+                <div class="card" onclick="goToDetail(${m.id || 0})">
+                    <div class="card-cover">
+                        ${m.imageUrl ? `<img src="${m.imageUrl}" alt="${m.name}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none';this.parentElement.innerHTML='🎨';">` : '🎨'}
+                    </div>
+                    <div class="card-info">
+                        <h4>${m.name || '未命名材料'}</h4>
+                        <p>📋 用途：${m.materialUsage || m.usage || '暂无说明'}</p>
+                        <p>📍 来源：${m.source || '暂无信息'}</p>
+                        ${m.materialDescription ? `<p>📝 描述：${m.materialDescription}</p>` : ''}
+                        ${m.cultureName ? `<div class="card-meta"><span>${m.cultureName}</span></div>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderSampleMaterials() {
+            const sampleMaterials = [
+                { name: '宣纸', materialUsage: '剪纸、书法、国画创作的基础材料', source: '安徽泾县传统手工造纸作坊', materialDescription: '选用优质青檀皮和沙田稻草，经过蒸煮、制浆、捞纸等108道工序制成。纸质洁白、柔韧、吸墨性好，是中国传统艺术创作的首选纸张。分为生宣、熟宣、半熟宣三种类型，适用于不同创作需求。', cultureName: '剪纸' },
+                { name: '红纸', materialUsage: '剪纸专用红色纸张，用于制作窗花、喜字等', source: '各地文具店或专业剪纸用品店', materialDescription: '采用特殊工艺染色的优质纸张，色泽鲜艳持久，不易褪色。有单面红和双面红两种规格，厚度从薄型到加厚型可选，适合不同复杂程度的剪纸作品使用。', cultureName: '剪纸' },
+                { name: '蚕丝线', materialUsage: '苏绣、湘绣等刺绣工艺的主要缝纫材料', source: '苏州刺绣研究所指定供应商', materialDescription: '精选上等桑蚕丝捻制而成，光泽柔和、质地坚韧、色彩丰富。按粗细分为1-16丝等多个规格，颜色超过1200种。具有不易起毛、不易褪色、手感顺滑等特点，是高档刺绣作品的理想用线。', cultureName: '苏绣' },
+                { name: '缎面底料', materialUsage: '刺绣作品的载体面料，用于苏绣、蜀绣等', source: '杭州丝绸厂、南京云锦研究所', materialDescription: '采用真丝织造的平滑缎面织物，表面光亮如镜，触感柔软细腻。常用的有软缎、织锦缎、古香缎等品种，颜色以浅色系为主（如米白、淡黄、浅蓝），以便更好地衬托绣线的色彩效果。', cultureName: '苏绣' },
+                { name: '京剧脸谱颜料', materialUsage: '绘制京剧脸谱的专用矿物颜料', source: '中国京剧院脸谱研究室特供', materialDescription: '由朱砂、石青、石绿、赭石等天然矿物研磨而成，加入动物胶调和。色彩饱和度高、覆盖力强、经久不褪色。主要包含红、白、黑、黄、蓝、绿、紫、金、银九种基本色，可调配出上百种中间色。', cultureName: '京剧' },
+                { name: '铜胎', materialUsage: '景泰蓝制作的金属胎体，决定器物的基本造型', source: '北京珐琅厂定制加工', materialDescription: '采用纯度99.9%的紫铜板，经剪切、锤揲、焊接成型。胎体厚度均匀（通常1-2mm），表面平整光滑，无砂眼气孔。常见器型有瓶、盘、碗、罐、鼎等，也可根据设计要求定制异形胎体。', cultureName: '景泰蓝' },
+                { name: '掐丝', materialUsage: '景泰蓝工艺中用于粘焊图案轮廓的扁铜丝', source: '北京工艺美术集团供应', materialDescription: '直径0.3-0.8mm的紫铜丝，经退火处理后变得柔软易弯。工匠需根据图纸将铜丝掐成各种图案纹样，再用白芨胶粘在铜胎上，经高温烧结后与胎体牢固结合。一根1米长的铜丝可掐制约15cm²的图案面积。', cultureName: '景泰蓝' },
+                { name: '珐琅釉料', materialUsage: '填充于掐丝轮廓内的彩色玻璃质涂料', source: '北京珐琅厂配方研制', materialDescription: '由石英、长石、硼砂、氧化金属等原料配制，经1300℃高温熔炼后淬冷成颗粒状。常用颜色有宝蓝、浅蓝、大红、墨绿、鹅黄、白色等数十种，每种颜色的熔点和流动性略有不同，需掌握好填料厚度和烧制温度。', cultureName: '景泰蓝' },
+                { name: '老杉木', materialUsage: '制作古琴琴身的主体木材', source: '四川、贵州深山老林采伐', materialDescription: '选用树龄200年以上的天然枯死杉木，经自然风干5-10年方可使用。木质轻软、纹理直顺、共振性能优异。面板多用梧桐木或梓木，底板用梓木或硬杂木，两者通过漆灰粘合形成共鸣箱体。', cultureName: '古琴' },
+                { name: '丝弦/钢弦', materialUsage: '古琴的发声部件，决定音色品质', source: '苏州民族乐器一厂、北京星海钢琴厂', materialDescription: '传统使用蚕丝制成的丝弦，音色温润古朴但音量较小；现代多采用尼龙钢丝弦，音量大且音色明亮。标准古琴有七根弦，从外向内依次为一至七弦，音高分别为C-D-F-G-A-C-D（散音）。', cultureName: '古琴' },
+                { name: '龙泉瓷土', materialUsage: '烧制龙泉青瓷的基础原料', source: '浙江龙泉当地瓷土矿', materialDescription: '由高岭土、石英、长石等矿物按特定比例配制而成，含铁量约2%。经粉碎、淘洗、陈腐、练泥等工序处理后的坯料具有良好的可塑性和干燥强度，烧成后呈青灰色或灰白色胎体，为釉色发色提供良好基底。', cultureName: '龙泉青瓷' },
+                { name: '石灰碱釉', materialUsage: '龙泉青瓷的标志性青绿色釉料', source: '龙泉青瓷研究所秘方配制', materialDescription: '以石灰石、草木灰、石英、长石等为助熔剂，加入少量氧化铁（Fe2O3含量0.8-1.5%）作为着色剂。在还原气氛下1300℃左右烧成，呈现"千峰翠色"般的青绿釉色。著名的粉青、梅子青即是通过控制釉层厚度和烧成曲线实现的。', cultureName: '龙泉青瓷' },
+                { name: '糯米粽叶', materialUsage: '包裹粽子的天然植物叶片', source: '湖南岳阳、湖北宜昌等地采集', materialDescription: '选用新鲜宽大、无病虫害的箬竹叶片，采摘后经清洗、煮沸、晾干处理。好的粽叶应呈翠绿色、质地柔韧、清香宜人。每片长约20-30cm、宽5-8cm，可包裹150g左右的糯米粽子。使用前需提前浸泡软化。', cultureName: '端午节' },
+                { name: '五彩丝线', material用途: '制作香囊、编织五彩绳的彩色棉线', source: '苏州刺绣线厂生产', materialDescription: '采用优质长绒棉纱染色而成，红、黄、蓝、绿、紫五色代表五行相生之意。线径约1mm，结实耐用不褪色。常用于编制端午节的五彩手绳、挂饰香囊，也用于缝制虎头鞋、五毒肚兜等民俗服饰配件。', cultureName: '端午节' },
+                { name: '艾草与菖蒲', material用途: '端午节悬挂于门楣的驱邪避疫植物', source: '河南南阳艾草种植基地、湖北洪湖菖蒲产区', materialDescription: '艾草选择叶片肥厚、香气浓郁的三年陈艾；菖蒲选取根茎粗壮、叶片修长的水菖蒲。民间认为二者可驱除蚊虫、净化空气、辟邪消灾。常捆扎成束倒挂门首，或切碎后点燃熏屋，是端午节最具代表性的植物符号。', cultureName: '端午节' },
+                { name: '朱砂', material用途: '太极拳练习时印在拳谱上的红色印记', source: '贵州铜仁朱砂矿区', materialDescription: '天然硫化汞矿物，呈鲜红色或暗红色块状或粉末状。在中国传统文化中象征阳气、正气，有镇惊安神、解毒防腐之功效。老一辈拳师习惯用朱砂笔在传授的拳谱上批注要领，以示郑重传承。', cultureName: '太极拳' }
+            ];
+            renderMaterials(sampleMaterials);
+        }
+
+        // 初始化
+        window.addEventListener('DOMContentLoaded', () => {
+            checkLoginStatus();
+            loadMaterials();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理后台 - 非遗数字化传承平台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #1a1a2e; --primary-light: #16213e; --secondary: #e94560;
+            --accent: #0f3460; --light: #f8f9fa; --border: #e0e0e0;
+            --text: #333; --text-light: #666; --success: #27ae60; --error: #e74c3c; --warning: #f39c12;
+        }
+        body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #f0f2f5; color: var(--text); }
+        .layout { display: flex; min-height: 100vh; }
+        .sidebar { width: 220px; background: linear-gradient(180deg, var(--primary) 0%, var(--primary-light) 100%); color: white; position: fixed; top: 0; left: 0; bottom: 0; z-index: 100; }
+        .sidebar-header { padding: 18px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-header h2 { font-size: 15px; letter-spacing: 2px; color: var(--secondary); }
+        .sidebar-header p { font-size: 11px; opacity: 0.5; margin-top: 4px; }
+        .sidebar-menu { padding: 10px 0; }
+        .menu-item { padding: 12px 18px; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; gap: 10px; font-size: 13px; border-left: 3px solid transparent; }
+        .menu-item:hover, .menu-item.active { background: rgba(255,255,255,0.1); border-left-color: var(--secondary); }
+        .menu-item .icon { font-size: 15px; }
+        .main-content { flex: 1; margin-left: 220px; background: #f0f2f5; }
+        .topbar { background: white; padding: 12px 25px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 50; }
+        .topbar h3 { font-size: 18px; color: var(--primary); }
+        .user-info { display: flex; align-items: center; gap: 12px; }
+        .btn-logout { padding: 6px 16px; background: var(--error); color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; }
+        .btn-portal { padding: 6px 16px; background: var(--primary); color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; text-decoration: none; }
+        .content-area { padding: 25px; }
+        .page { display: none; }
+        .page.active { display: block; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 25px; }
+        .stat-card { background: white; padding: 18px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); display: flex; align-items: center; gap: 12px; }
+        .stat-icon { width: 45px; height: 45px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+        .stat-icon.blue { background: #e3f2fd; }
+        .stat-icon.green { background: #e8f5e9; }
+        .stat-icon.orange { background: #fff3e0; }
+        .stat-icon.red { background: #fce4ec; }
+        .stat-icon.purple { background: #f3e5f5; }
+        .stat-info h4 { font-size: 20px; color: var(--primary); }
+        .stat-info p { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+        .card { background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 15px; overflow: hidden; }
+        .card-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .card-header h4 { font-size: 14px; color: var(--primary); }
+        .card-body { padding: 18px; }
+        .table { width: 100%; border-collapse: collapse; }
+        .table th, .table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: 13px; }
+        .table th { background: #f9f9f9; color: var(--text-light); font-weight: 500; }
+        .status-badge { padding: 3px 10px; border-radius: 15px; font-size: 11px; font-weight: 500; }
+        .status-badge.active { background: #e8f5e9; color: var(--success); }
+        .status-badge.pending { background: #fff3e0; color: var(--warning); }
+        .status-badge.inactive { background: #fee; color: var(--error); }
+        .btn { padding: 6px 14px; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; transition: all 0.3s ease; }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--error); color: white; }
+        .btn-warning { background: var(--warning); color: white; }
+        .btn-sm { padding: 4px 10px; font-size: 11px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 6px; font-weight: 500; font-size: 13px; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px 14px; border: 2px solid var(--border); border-radius: 8px; font-size: 13px; outline: none; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--accent); }
+        .modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; }
+        .modal.show { display: flex; }
+        .modal-content { background: white; border-radius: 12px; width: 450px; max-width: 90%; max-height: 80vh; overflow-y: auto; }
+        .modal-header { padding: 16px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .modal-header h4 { font-size: 15px; color: var(--primary); }
+        .modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: #999; }
+        .modal-body { padding: 18px; }
+        .modal-footer { padding: 14px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+        .btn-cancel { background: #f0f0f0; color: #666; }
+        .empty { text-align: center; padding: 30px; color: #999; font-size: 13px; }
+        .action-btns { display: flex; gap: 6px; }
+        .user-menu { position: relative; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        .user-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px; }
+        .user-dropdown { position: absolute; top: 40px; right: 0; background: white; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.15); min-width: 130px; display: none; z-index: 100; }
+        .user-dropdown.show { display: block; }
+        .user-dropdown-item { padding: 8px 12px; color: #333; cursor: pointer; font-size: 12px; }
+        .user-dropdown-item:hover { background: #f5f5f5; }
+        .user-dropdown-item.danger { color: var(--error); }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>🔧 管理后台</h2>
+                <p>授权管理员</p>
+            </div>
+            <nav class="sidebar-menu">
+                <div class="menu-item active" data-page="home" onclick="switchPage('home')"><span class="icon">📊</span> 数据概览</div>
+                <div class="menu-item" data-page="cultures" onclick="switchPage('cultures')"><span class="icon">📚</span> 非遗管理</div>
+                <div class="menu-item" data-page="videos" onclick="switchPage('videos')"><span class="icon">🎥</span> 视频管理</div>
+                <div class="menu-item" data-page="materials" onclick="switchPage('materials')"><span class="icon">📦</span> 材料管理</div>
+                <div class="menu-item" data-page="rooms" onclick="switchPage('rooms')"><span class="icon">💬</span> 房间管理</div>
+                <div class="menu-item" data-page="categories" onclick="switchPage('categories')"><span class="icon">🏷️</span> 分类管理</div>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <h3 id="pageTitle">数据概览</h3>
+                <div class="user-info" id="userInfo">
+                    <a href="../portal.html" class="btn-portal">返回门户</a>
+                    <span style="font-size:13px">授权管理员</span>
+                    <button class="btn-logout" onclick="logout()">退出</button>
+                </div>
+            </header>
+
+            <div class="content-area">
+                <div class="page active" id="page-home">
+                    <div class="stats-grid">
+                        <div class="stat-card"><div class="stat-icon blue">👥</div><div class="stat-info"><h4 id="statUsers">0</h4><p>用户</p></div></div>
+                        <div class="stat-card"><div class="stat-icon green">📚</div><div class="stat-info"><h4 id="statCultures">0</h4><p>非遗</p></div></div>
+                        <div class="stat-card"><div class="stat-icon orange">🎥</div><div class="stat-info"><h4 id="statVideos">0</h4><p>视频</p></div></div>
+                        <div class="stat-card"><div class="stat-icon purple">📦</div><div class="stat-info"><h4 id="statMaterials">0</h4><p>材料</p></div></div>
+                    </div>
+                </div>
+
+                <div class="page" id="page-cultures">
+                    <div class="card">
+                        <div class="card-header"><h4>非遗项目</h4><button class="btn btn-primary" onclick="showModal('cultureModal')">+ 新增</button></div>
+                        <div class="card-body"><table class="table"><thead><tr><th>ID</th><th>名称</th><th>类型</th><th>状态</th><th>操作</th></tr></thead><tbody id="cultureBody"></tbody></table></div>
+                    </div>
+                </div>
+
+                <div class="page" id="page-videos">
+                    <div class="card">
+                        <div class="card-header"><h4>视频列表</h4></div>
+                        <div class="card-body"><table class="table"><thead><tr><th>ID</th><th>标题</th><th>状态</th><th>操作</th></tr></thead><tbody id="videoBody"></tbody></table></div>
+                    </div>
+                </div>
+
+                <div class="page" id="page-materials">
+                    <div class="card">
+                        <div class="card-header"><h4>材料列表</h4><button class="btn btn-primary" onclick="showModal('materialModal')">+ 新增</button></div>
+                        <div class="card-body"><table class="table"><thead><tr><th>ID</th><th>名称</th><th>用途</th><th>操作</th></tr></thead><tbody id="materialBody"></tbody></table></div>
+                    </div>
+                </div>
+
+                <div class="page" id="page-rooms">
+                    <div class="card">
+                        <div class="card-header"><h4>协作房间</h4><button class="btn btn-primary" onclick="showModal('roomModal')">+ 新增</button></div>
+                        <div class="card-body"><table class="table"><thead><tr><th>ID</th><th>名称</th><th>状态</th><th>操作</th></tr></thead><tbody id="roomBody"></tbody></table></div>
+                    </div>
+                </div>
+
+                <div class="page" id="page-categories">
+                    <div class="card">
+                        <div class="card-header"><h4>分类管理</h4><button class="btn btn-primary" onclick="showModal('categoryModal')">+ 新增</button></div>
+                        <div class="card-body"><table class="table"><thead><tr><th>ID</th><th>名称</th><th>层级</th><th>操作</th></tr></thead><tbody id="categoryBody"></tbody></table></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal" id="cultureModal">
+        <div class="modal-content">
+            <div class="modal-header"><h4>新增非遗</h4><button class="modal-close" onclick="hideModal('cultureModal')">&times;</button></div>
+            <div class="modal-body">
+                <div class="form-group"><label>名称</label><input type="text" id="cultureName"></div>
+                <div class="form-group"><label>类型</label><select id="cultureType"><option>民间艺术</option><option>传统戏剧</option><option>传统技艺</option><option>传统医药</option><option>民俗</option></select></div>
+                <div class="form-group"><label>简介</label><textarea id="cultureIntro"></textarea></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-cancel" onclick="hideModal('cultureModal')">取消</button><button class="btn btn-primary" onclick="addCulture()">确定</button></div>
+        </div>
+    </div>
+
+    <div class="modal" id="materialModal">
+        <div class="modal-content">
+            <div class="modal-header"><h4>新增材料</h4><button class="modal-close" onclick="hideModal('materialModal')">&times;</button></div>
+            <div class="modal-body">
+                <div class="form-group"><label>名称</label><input type="text" id="materialName"></div>
+                <div class="form-group"><label>用途</label><input type="text" id="materialUsage"></div>
+                <div class="form-group"><label>获取渠道</label><input type="text" id="materialSource"></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-cancel" onclick="hideModal('materialModal')">取消</button><button class="btn btn-primary" onclick="addMaterial()">确定</button></div>
+        </div>
+    </div>
+
+    <div class="modal" id="roomModal">
+        <div class="modal-content">
+            <div class="modal-header"><h4>新增房间</h4><button class="modal-close" onclick="hideModal('roomModal')">&times;</button></div>
+            <div class="modal-body">
+                <div class="form-group"><label>房间名称</label><input type="text" id="roomName"></div>
+                <div class="form-group"><label>描述</label><textarea id="roomDesc"></textarea></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-cancel" onclick="hideModal('roomModal')">取消</button><button class="btn btn-primary" onclick="addRoom()">确定</button></div>
+        </div>
+    </div>
+
+    <div class="modal" id="categoryModal">
+        <div class="modal-content">
+            <div class="modal-header"><h4>新增分类</h4><button class="modal-close" onclick="hideModal('categoryModal')">&times;</button></div>
+            <div class="modal-body">
+                <div class="form-group"><label>分类名称</label><input type="text" id="categoryName"></div>
+                <div class="form-group"><label>排序</label><input type="number" id="categorySort" value="0"></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-cancel" onclick="hideModal('categoryModal')">取消</button><button class="btn btn-primary" onclick="addCategory()">确定</button></div>
+        </div>
+    </div>
+
+    <script>
+        const API = '/api';
+        let token = sessionStorage.getItem('token');
+        if (!token) { window.location.href = 'login.html'; }
+
+        async function api(url, options = {}) {
+            options.headers = { ...options.headers, 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' };
+            const res = await fetch(`${API}${url}`, options);
+            return res.json();
+        }
+
+        async function loadUserInfo() {
+            try {
+                const res = await fetch(API + '/user/info', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const data = await res.json();
+                if (data.code === 1) {
+                    const user = data.data;
+                    document.getElementById('userInfo').innerHTML = `
+                        <a href="../portal.html" class="btn-portal">返回门户</a>
+                        <div class="user-menu">
+                            <div class="user-avatar" onclick="toggleUserMenu()">${user.username ? user.username.charAt(0).toUpperCase() : 'A'}</div>
+                            <span style="font-size:13px">${user.username || '管理员'}</span>
+                            <div class="user-dropdown" id="userDropdown">
+                                <div class="user-dropdown-item" onclick="goToPortal()">🌐 返回门户</div>
+                                <div class="user-dropdown-item" onclick="switchAccount()">🔄 切换账户</div>
+                                <div class="user-dropdown-item danger" onclick="logout()">🚪 退出登录</div>
+                            </div>
+                        </div>
+                    `;
+                }
+            } catch(e) {}
+        }
+
+        function toggleUserMenu() {
+            const dropdown = document.getElementById('userDropdown');
+            if (dropdown) dropdown.classList.toggle('show');
+        }
+
+        function goToPortal() { window.location.href = '../portal.html'; }
+
+        function switchAccount() {
+            sessionStorage.removeItem('token');
+            sessionStorage.removeItem('currentUserId');
+            sessionStorage.removeItem('currentUsername');
+            window.location.href = 'login.html';
+        }
+
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.user-menu')) {
+                document.getElementById('userDropdown')?.classList.remove('show');
+            }
+        });
+
+        function switchPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+            document.getElementById(`page-${page}`).classList.add('active');
+            document.querySelector(`[data-page="${page}"]`).classList.add('active');
+            const titles = { home:'数据概览', cultures:'非遗管理', videos:'视频管理', materials:'材料管理', rooms:'房间管理', categories:'分类管理' };
+            document.getElementById('pageTitle').textContent = titles[page];
+            if (page === 'home') loadStats();
+            if (page === 'cultures') loadCultures();
+            if (page === 'videos') loadVideos();
+            if (page === 'materials') loadMaterials();
+            if (page === 'rooms') loadRooms();
+            if (page === 'categories') loadCategories();
+        }
+
+        async function loadStats() {
+            try {
+                const [users, cultures, videos, materials] = await Promise.all([api('/admin/user/list'), api('/culture/list'), api('/admin/video/list'), api('/material/list')]);
+                document.getElementById('statUsers').textContent = users.data?.length || 0;
+                document.getElementById('statCultures').textContent = cultures.data?.length || 0;
+                document.getElementById('statVideos').textContent = videos.data?.length || 0;
+                document.getElementById('statMaterials').textContent = materials.data?.length || 0;
+            } catch(e) {}
+        }
+
+        async function loadCultures() {
+            try {
+                const data = await api('/culture/list');
+                const list = data.data || [];
+                document.getElementById('cultureBody').innerHTML = list.map(c => `<tr><td>${c.id}</td><td>${c.name}</td><td>${c.type||'-'}</td><td><span class="status-badge ${c.status===1?'active':c.status===2?'inactive':'pending'}">${c.status===1?'已发布':c.status===2?'已下架':'待审核'}</span></td><td><div class="action-btns"><button class="btn btn-danger btn-sm" onclick="deleteCulture(${c.id})">删除</button></div></td></tr>`).join('') || '<tr><td colspan="5" class="empty">暂无数据</td></tr>';
+            } catch(e) {}
+        }
+
+        async function loadVideos() {
+            try {
+                const data = await api('/admin/video/list');
+                const list = data.data || [];
+                document.getElementById('videoBody').innerHTML = list.map(v => `<tr><td>${v.id}</td><td>${v.title}</td><td><span class="status-badge ${v.status===1?'active':v.status===2?'inactive':'pending'}">${v.status===1?'已通过':v.status===2?'已下架':'待审核'}</span></td><td><div class="action-btns"><button class="btn btn-success btn-sm" onclick="auditVideo(${v.id},1)">通过</button><button class="btn btn-warning btn-sm" onclick="auditVideo(${v.id},2)">下架</button></div></td></tr>`).join('') || '<tr><td colspan="4" class="empty">暂无数据</td></tr>';
+            } catch(e) {}
+        }
+
+        async function loadMaterials() {
+            try {
+                const data = await api('/material/list');
+                const list = data.data || [];
+                document.getElementById('materialBody').innerHTML = list.map(m => `<tr><td>${m.id}</td><td>${m.name}</td><td>${m.usage||'-'}</td><td><button class="btn btn-danger btn-sm" onclick="deleteMaterial(${m.id})">删除</button></td></tr>`).join('') || '<tr><td colspan="4" class="empty">暂无数据</td></tr>';
+            } catch(e) {}
+        }
+
+        async function loadRooms() {
+            try {
+                const data = await api('/admin/chat/rooms');
+                const list = data.data || [];
+                document.getElementById('roomBody').innerHTML = list.map(r => `<tr><td>${r.id}</td><td>${r.name}</td><td><span class="status-badge ${r.status===1?'active':'inactive'}">${r.status===1?'启用':'禁用'}</span></td><td><button class="btn btn-danger btn-sm" onclick="deleteRoom(${r.id})">删除</button></td></tr>`).join('') || '<tr><td colspan="4" class="empty">暂无数据</td></tr>';
+            } catch(e) {}
+        }
+
+        async function loadCategories() {
+            try {
+                const data = await api('/admin/category/list');
+                const list = data.data || [];
+                document.getElementById('categoryBody').innerHTML = list.map(c => `<tr><td>${c.id}</td><td>${c.name}</td><td>${c.level||1}级</td><td><button class="btn btn-danger btn-sm" onclick="deleteCategory(${c.id})">删除</button></td></tr>`).join('') || '<tr><td colspan="4" class="empty">暂无数据</td></tr>';
+            } catch(e) {}
+        }
+
+        function showModal(id) { document.getElementById(id).classList.add('show'); }
+        function hideModal(id) { document.getElementById(id).classList.remove('show'); }
+
+        async function addCulture() {
+            const name = document.getElementById('cultureName').value;
+            const type = document.getElementById('cultureType').value;
+            const intro = document.getElementById('cultureIntro').value;
+            if (!name) { alert('请输入名称'); return; }
+            try {
+                const data = await api('/admin/culture/add', { method: 'POST', body: JSON.stringify({ name, type, intro }) });
+                alert(data.msg);
+                if (data.code === 1) { hideModal('cultureModal'); loadCultures(); }
+            } catch(e) { alert('操作失败'); }
+        }
+        async function deleteCulture(id) { if (confirm('确定删除？')) { await api(`/admin/culture/delete/${id}`, { method: 'DELETE' }); loadCultures(); } }
+
+        async function auditVideo(id, status) { await api('/admin/video/audit', { method: 'PUT', body: JSON.stringify({ id, status }) }); loadVideos(); }
+
+        async function addMaterial() {
+            const name = document.getElementById('materialName').value;
+            const usage = document.getElementById('materialUsage').value;
+            const source = document.getElementById('materialSource').value;
+            if (!name) { alert('请输入名称'); return; }
+            try {
+                const data = await api('/admin/material/add', { method: 'POST', body: JSON.stringify({ name, usage, source }) });
+                alert(data.msg);
+                if (data.code === 1) { hideModal('materialModal'); loadMaterials(); }
+            } catch(e) { alert('操作失败'); }
+        }
+        async function deleteMaterial(id) { if (confirm('确定删除？')) { await api(`/admin/material/delete/${id}`, { method: 'DELETE' }); loadMaterials(); } }
+
+        async function addRoom() {
+            const name = document.getElementById('roomName').value;
+            const description = document.getElementById('roomDesc').value;
+            if (!name) { alert('请输入名称'); return; }
+            try {
+                const data = await api('/admin/chat/room/add', { method: 'POST', body: JSON.stringify({ name, description }) });
+                alert(data.msg);
+                if (data.code === 1) { hideModal('roomModal'); loadRooms(); }
+            } catch(e) { alert('操作失败'); }
+        }
+        async function deleteRoom(id) { if (confirm('确定删除？')) { await api(`/admin/chat/room/delete/${id}`, { method: 'DELETE' }); loadRooms(); } }
+
+        async function addCategory() {
+            const name = document.getElementById('categoryName').value;
+            const sortOrder = document.getElementById('categorySort').value;
+            if (!name) { alert('请输入名称'); return; }
+            try {
+                const data = await api('/admin/category/add', { method: 'POST', body: JSON.stringify({ name, sortOrder: parseInt(sortOrder) }) });
+                alert(data.msg);
+                if (data.code === 1) { hideModal('categoryModal'); loadCategories(); }
+            } catch(e) { alert('操作失败'); }
+        }
+        async function deleteCategory(id) { if (confirm('确定删除？')) { await api(`/admin/category/delete/${id}`, { method: 'DELETE' }); loadCategories(); } }
+
+        function logout() {
+            sessionStorage.removeItem('token');
+            sessionStorage.removeItem('currentUserId');
+            sessionStorage.removeItem('currentUsername');
+            window.location.href = '../portal.html';
+        }
+
+        loadStats();
+        loadUserInfo();
+    </script>
+</body>
+</html>

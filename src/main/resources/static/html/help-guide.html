@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>使用指南 - 非遗数字化文化传播平台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #8B0000; --primary-light: #B22222; --secondary: #DAA520;
+            --dark: #1a0a0a; --light: #FFF8DC; --bg: #f5f0e8;
+            --text: #333; --text-light: #666; --border: #e0d5c5;
+        }
+        body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: var(--bg); color: var(--text); line-height: 1.8; }
+        /* 顶部导航 */
+        .top-bar { background: var(--dark); color: rgba(255,255,255,0.6); font-size: 12px; padding: 5px 20px; display: flex; justify-content: space-between; }
+        .top-bar a { color: rgba(255,255,255,0.6); text-decoration: none; margin-left: 15px; }
+        .header { background: linear-gradient(135deg, var(--dark) 0%, var(--primary) 50%, var(--primary-light) 100%); color: white; padding: 0; }
+        .header-content { padding: 25px 40px; display: flex; justify-content: space-between; align-items: center; }
+        .logo-area { display: flex; align-items: center; gap: 15px; }
+        .logo-icon { font-size: 40px; }
+        .logo-text h1 { font-size: 22px; letter-spacing: 3px; }
+        .logo-text p { font-size: 12px; opacity: 0.8; letter-spacing: 2px; }
+        .nav-menu { background: rgba(0,0,0,0.2); }
+        .nav-menu ul { list-style: none; display: flex; justify-content: center; padding: 0; }
+        .nav-menu a { display: block; padding: 12px 25px; color: white; text-decoration: none; font-size: 14px; transition: all 0.3s; }
+        .nav-menu a:hover { background: rgba(255,255,255,0.1); }
+        /* 内容区 */
+        .container { max-width: 1000px; margin: 0 auto; padding: 40px 20px; }
+        .page-title { text-align: center; margin-bottom: 40px; }
+        .page-title h2 { font-size: 28px; color: var(--primary); margin-bottom: 10px; }
+        .page-title p { color: var(--text-light); }
+        /* 指南卡片 */
+        .guide-section { background: white; border-radius: 12px; padding: 30px; margin-bottom: 25px; box-shadow: 0 3px 15px rgba(0,0,0,0.08); }
+        .guide-section h3 { font-size: 20px; color: var(--primary); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid var(--border); display: flex; align-items: center; gap: 10px; }
+        .guide-section h3 .icon { font-size: 28px; }
+        .guide-item { padding: 15px 0; border-bottom: 1px dashed var(--border); }
+        .guide-item:last-child { border-bottom: none; }
+        .guide-item h4 { font-size: 16px; color: var(--text); margin-bottom: 8px; }
+        .guide-item p { font-size: 14px; color: var(--text-light); line-height: 1.8; }
+        .guide-item .step { display: inline-block; width: 24px; height: 24px; background: var(--secondary); color: white; border-radius: 50%; text-align: center; line-height: 24px; font-size: 12px; margin-right: 8px; }
+        /* 底部 */
+        .footer { background: var(--dark); color: rgba(255,255,255,0.5); padding: 30px 20px; text-align: center; font-size: 13px; margin-top: 40px; }
+        .footer a { color: rgba(255,255,255,0.5); text-decoration: none; margin: 0 10px; }
+        .footer a:hover { color: var(--secondary); }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <span>欢迎来到非遗数字化文化传播平台</span>
+        <div>
+            <a href="../portal.html">返回首页</a>
+        </div>
+    </div>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo-area">
+                <span class="logo-icon">🏮</span>
+                <div class="logo-text">
+                    <h1>非遗数字化文化传播平台</h1>
+                    <p>CHINA INTANGIBLE CULTURAL HERITAGE</p>
+                </div>
+            </div>
+        </div>
+        <nav class="nav-menu">
+            <ul>
+                <li><a href="../portal.html">首页</a></li>
+                <li><a href="help-guide.html" style="background:rgba(255,255,255,0.15);">使用指南</a></li>
+                <li><a href="help-faq.html">常见问题</a></li>
+                <li><a href="help-contact.html">联系我们</a></li>
+                <li><a href="help-feedback.html">意见反馈</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="page-title">
+            <h2>📖 使用指南</h2>
+            <p>了解平台功能，快速上手使用</p>
+        </div>
+
+        <div class="guide-section">
+            <h3><span class="icon">🔍</span>浏览非遗项目</h3>
+            <div class="guide-item">
+                <h4><span class="step">1</span>查看项目列表</h4>
+                <p>在首页点击"非遗项目"或在导航栏选择分类，即可浏览所有非遗项目。支持按分类筛选，包括民间艺术、传统戏剧、传统技艺、传统医药、民俗、传统音乐、传统舞蹈、传统美术等八大类。</p>
+            </div>
+            <div class="guide-item">
+                <h4><span class="step">2</span>查看项目详情</h4>
+                <p>点击任意项目卡片，进入项目详情页，可查看项目介绍、传承人信息、相关视频和材料等内容。</p>
+            </div>
+            <div class="guide-item">
+                <h4><span class="step">3</span>收藏感兴趣的项目</h4>
+                <p>在项目卡片或详情页点击⭐收藏按钮，将项目加入个人收藏夹，方便日后快速查看。</p>
+            </div>
+        </div>
+
+        <div class="guide-section">
+            <h3><span class="icon">👤</span>传承人功能</h3>
+            <div class="guide-item">
+                <h4><span class="step">1</span>注册/登录传承人账号</h4>
+                <p>点击页面右上角登录按钮，选择"传承人"角色进行注册。已有账号可直接登录。</p>
+            </div>
+            <div class="guide-item">
+                <h4><span class="step">2</span>进入传承人工作台</h4>
+                <p>登录后点击头像下拉菜单中的"个人中心"，进入传承人工作台，可进行视频管理、协作房间、材料管理、个人资料维护和内容更新等操作。</p>
+            </div>
+            <div class="guide-item">
+                <h4><span class="step">3</span>更新非遗内容</h4>
+                <p>在工作台"内容更新"页面，选择要更新的非遗项目，填写技艺新发展、作品案例等内容，提交后即可更新。</p>
+            </div>
+        </div>
+
+        <div class="guide-section">
+            <h3><span class="icon">🎥</span>视频学习</h3>
+            <div class="guide-item">
+                <h4><span class="step">1</span>浏览视频教程</h4>
+                <p>在首页"视频教学"区域或导航栏点击"视频教学"，查看各类非遗技艺的视频教程。</p>
+            </div>
+            <div class="guide-item">
+                <h4><span class="step">2</span>在线学习</h4>
+                <p>点击视频卡片进入播放页，可在线观看学习。支持播放、暂停、进度调节等基本操作。</p>
+            </div>
+        </div>
+
+        <div class="guide-section">
+            <h3><span class="icon">💬</span>交流互动</h3>
+            <div class="guide-item">
+                <h4><span class="step">1</span>加入协作房间</h4>
+                <p>传承人可创建协作房间，邀请其他传承人或学习者加入，进行实时交流讨论。</p>
+            </div>
+            <div class="guide-item">
+                <h4><span class="step">2</span>发送消息</h4>
+                <p>在协作房间内可发送文字消息，与其他成员实时互动交流。</p>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <a href="../portal.html">返回首页</a> |
+        <a href="help-guide.html">使用指南</a> |
+        <a href="help-faq.html">常见问题</a> |
+        <a href="help-contact.html">联系我们</a> |
+        <a href="help-feedback.html">意见反馈</a>
+        <p style="margin-top:10px;">© 2026 非遗数字化文化传播平台 版权所有</p>
+    </footer>
+</body>
+</html>

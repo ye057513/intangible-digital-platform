@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>视频会议 - 非遗数字化文化传播平台</title>
+    <style>
+        :root {
+            --primary: #8B4513; --primary-light: #A0522D; --secondary: #DAA520;
+            --dark: #2C1810; --light: #FFF8DC; --bg: #1a1a2e;
+            --text: #fff; --border: #333;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: var(--text);
+            overflow: hidden;
+        }
+
+        /* 顶部栏 */
+        .header {
+            background: linear-gradient(135deg, #16213e, #0f3460);
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            z-index: 100;
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .meeting-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .meeting-info {
+            font-size: 13px;
+            color: #aaa;
+        }
+        .header-right {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* 主内容区 */
+        .main-content {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* 视频区域 */
+        .video-area {
+            flex: 1;
+            position: relative;
+            background: #0a0a15;
+            display: flex;
+            flex-wrap: wrap;
+            padding: 16px;
+            gap: 12px;
+            align-content: flex-start;
+            overflow-y: auto;
+        }
+
+        /* 单个视频容器 */
+        .video-container {
+            width: calc(50% - 6px);
+            min-width: 300px;
+            min-height: 300px;
+            aspect-ratio: 16/9;
+            background: #16162a;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        .video-container.active {
+            border-color: #4CAF50;
+            box-shadow: 0 0 20px rgba(76, 175, 80, 0.3);
+        }
+        .video-container.speaking {
+            border-color: #2196F3;
+            box-shadow: 0 0 20px rgba(33, 150, 243, 0.3);
+        }
+        .video-container video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+        }
+        .video-placeholder {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #1a1a3e, #16213e);
+            z-index: 2;
+        }
+        .avatar-large {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+        .participant-name {
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .participant-role {
+            font-size: 12px;
+            color: #aaa;
+            margin-top: 4px;
+        }
+
+        /* 视频控制条 */
+        .video-controls {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(10px);
+            padding: 8px 16px;
+            border-radius: 30px;
+            display: flex;
+            gap: 12px;
+            z-index: 10;
+        }
+        .mic-indicator {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: rgba(0,0,0,0.7);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .mic-on { color: #4CAF50; }
+        .mic-off { color: #f44336; }
+
+        /* 右侧面板 */
+        .side-panel {
+            width: 320px;
+            background: #16213e;
+            border-left: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 面板标签页 */
+        .panel-tabs {
+            display: flex;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .panel-tab {
+            flex: 1;
+            padding: 14px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+            border-bottom: 2px solid transparent;
+        }
+        .panel-tab:hover {
+            background: rgba(255,255,255,0.05);
+        }
+        .panel-tab.active {
+            color: #4CAF50;
+            border-bottom-color: #4CAF50;
+        }
+
+        /* 面板内容 */
+        .panel-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 成员列表 */
+        .member-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            background: rgba(255,255,255,0.03);
+            transition: all 0.2s;
+        }
+        .member-item:hover {
+            background: rgba(255,255,255,0.08);
+        }
+        .member-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        .member-info {
+            flex: 1;
+        }
+        .member-name {
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .member-status {
+            font-size: 11px;
+            color: #888;
+            margin-top: 2px;
+        }
+        .member-role-badge {
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 500;
+        }
+        .role-host { background: linear-gradient(135deg, #f093fb, #f5576c); color: white; }
+        .role-admin { background: #FF9800; color: white; }
+        .role-member { background: rgba(255,255,255,0.1); color: #aaa; }
+
+        /* 聊天消息 */
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px 14px;
+            min-height: 0;
+        }
+        .chat-msg {
+            margin-bottom: 12px;
+            animation: fadeInUp 0.3s ease-out;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .chat-msg-header {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 3px;
+        }
+        .chat-msg-name {
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .chat-msg-time {
+            font-size: 10px;
+            color: #555;
+        }
+        .chat-msg-content {
+            font-size: 12.5px;
+            line-height: 1.45;
+            color: #ccc;
+            padding-left: 4px;
+            word-wrap: break-word;
+        }
+
+        /* 底部控制栏 */
+        .bottom-bar {
+            background: linear-gradient(135deg, #16213e, #1a1a2e);
+            padding: 16px 24px;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        .control-btn {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .control-btn:hover {
+            transform: scale(1.1);
+        }
+        .control-btn.mic {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+        }
+        .control-btn.mic.off {
+            background: #444;
+            color: #f44336;
+        }
+        .control-btn.video {
+            background: linear-gradient(135deg, #2196F3, #1976D2);
+            color: white;
+        }
+        .control-btn.video.off {
+            background: #444;
+            color: #f44336;
+        }
+        .control-btn.screen {
+            background: linear-gradient(135deg, #9C27B0, #7B1FA2);
+            color: white;
+        }
+        .control-btn.screen.off {
+            background: #444;
+            color: #aaa;
+        }
+        .control-btn.chat-toggle {
+            background: linear-gradient(135deg, #FF9800, #F57C00);
+            color: white;
+        }
+        .control-btn.hang-up {
+            background: linear-gradient(135deg, #f44336, #d32f2f);
+            color: white;
+        }
+        .control-btn::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: -28px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+        .control-btn:hover::after {
+            opacity: 1;
+        }
+
+        /* 输入框 */
+        .chat-input-area {
+            padding: 8px 12px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #0f1729;
+            flex-shrink: 0;
+        }
+        .chat-input {
+            flex: 1;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 18px;
+            padding: 7px 14px;
+            color: white;
+            font-size: 12px;
+            outline: none;
+            transition: all 0.2s ease;
+            height: 32px;
+            box-sizing: border-box;
+            min-height: 32px;
+            max-height: 32px;
+        }
+        .chat-input:focus {
+            border-color: #4CAF50;
+            background: rgba(255,255,255,0.1);
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.15);
+        }
+        .chat-input::placeholder {
+            color: #666;
+            font-size: 12px;
+        }
+        .send-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            border: none;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* 全屏按钮 */
+        .fullscreen-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(0,0,0,0.5);
+            border: none;
+            color: white;
+            padding: 6px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            z-index: 10;
+        }
+
+        /* 共享屏幕提示 */
+        .screen-share-banner {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(90deg, #9C27B0, #673AB7);
+            color: white;
+            padding: 8px 16px;
+            font-size: 13px;
+            text-align: center;
+            z-index: 20;
+            display: none;
+        }
+        .screen-share-banner.show {
+            display: block;
+        }
+
+        /* 动画 */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .speaking .avatar-large {
+            animation: pulse 1.5s infinite;
+        }
+
+        /* ========== 移动端响应式适配 ========== */
+        @media (max-width: 768px) {
+            body {
+                font-size: 14px;
+            }
+
+            .header {
+                padding: 10px 15px;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .header-left {
+                gap: 10px;
+            }
+
+            .meeting-title {
+                font-size: 15px;
+            }
+
+            .meeting-info {
+                font-size: 11px;
+                display: none;
+            }
+
+            .header-right button {
+                padding: 6px 12px;
+                font-size: 12px;
+            }
+
+            .main-content {
+                flex-direction: column;
+            }
+
+            .video-area {
+                padding: 10px;
+                min-height: 300px;
+            }
+
+            .video-container {
+                width: 100%;
+                min-width: auto;
+                aspect-ratio: 4/3;
+            }
+
+            .avatar-large {
+                width: 60px;
+                height: 60px;
+                font-size: 24px;
+            }
+
+            .participant-name {
+                font-size: 13px;
+            }
+
+            .side-panel {
+                width: 100%;
+                max-height: 250px;
+                border-left: none;
+                border-top: 1px solid rgba(255,255,255,0.1);
+            }
+
+            .panel-tabs {
+                position: sticky;
+                top: 0;
+                background: #16213e;
+                z-index: 10;
+            }
+
+            .panel-tab {
+                padding: 12px 8px;
+                font-size: 13px;
+            }
+
+            .member-item {
+                padding: 10px;
+            }
+
+            .member-avatar {
+                width: 35px;
+                height: 35px;
+                font-size: 14px;
+            }
+
+            .member-name {
+                font-size: 13px;
+            }
+
+            .chat-input-area {
+                padding: 10px;
+                position: sticky;
+                bottom: 0;
+                background: #16213e;
+            }
+
+            .bottom-bar {
+                padding: 12px;
+                gap: 8px;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .control-btn {
+                width: 48px;
+                height: 48px;
+                font-size: 18px;
+            }
+
+            .mic-indicator {
+                top: 8px;
+                left: 8px;
+                padding: 3px 8px;
+                font-size: 10px;
+            }
+
+            .fullscreen-btn {
+                display: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h2 {
+                font-size: 16px;
+            }
+
+            .meeting-title {
+                font-size: 13px;
+            }
+
+            .video-area {
+                padding: 8px;
+                gap: 8px;
+            }
+
+            .video-container {
+                aspect-ratio: 16/9;
+                border-radius: 8px;
+            }
+
+            .avatar-large {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+                margin-bottom: 8px;
+            }
+
+            .participant-name {
+                font-size: 12px;
+            }
+
+            .participant-role {
+                font-size: 11px;
+            }
+
+            .control-btn {
+                width: 44px;
+                height: 44px;
+                font-size: 16px;
+            }
+
+            .bottom-bar {
+                padding: 10px 5px;
+                gap: 6px;
+            }
+
+            .btn-action {
+                font-size: 9px;
+                padding: 3px 6px;
+            }
+
+            .role-badge {
+                font-size: 9px;
+                padding: 2px 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部栏 -->
+    <div class="header">
+        <div class="header-left">
+            <div style="font-size: 24px;">📹</div>
+            <div>
+                <div class="meeting-title" id="meetingTitle">非遗传承视频会议</div>
+                <div class="meeting-info">会议ID: <span id="meetingId">---</span> | 时长: <span id="duration">00:00:00</span></div>
+            </div>
+        </div>
+        <div class="header-right">
+            <button onclick="togglePanel()" style="background:rgba(255,255,255,0.1); border:none; color:white; padding:8px 16px; border-radius:6px; cursor:pointer;">📋 面板</button>
+            <button onclick="leaveMeeting()" style="background:#f44336; border:none; color:white; padding:8px 20px; border-radius:6px; cursor:pointer; font-weight:600;">离开会议</button>
+        </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="main-content">
+        <!-- 视频区域 -->
+        <div class="video-area" id="videoArea">
+            <!-- 本地视频 -->
+            <div class="video-container active" id="localVideoContainer">
+                <video id="localVideo" autoplay muted playsinline></video>
+                <div class="video-placeholder" id="localPlaceholder" style="display:none;">
+                    <div class="avatar-large" id="localAvatar">我</div>
+                    <div class="participant-name" id="localName">我</div>
+                    <div class="participant-role" id="localRole">会议发起人</div>
+                </div>
+                <div class="mic-indicator mic-on" id="localMicIndicator">🎤 麦克风开启</div>
+                <div class="screen-share-banner" id="screenBanner" style="display:none;">🖥️ 正在共享屏幕</div>
+                <button class="fullscreen-btn" onclick="toggleFullscreen('localVideoContainer')">⛶</button>
+            </div>
+
+            <!-- 远程参与者将动态添加到这里 -->
+        </div>
+
+        <!-- 右侧面板 -->
+        <div class="side-panel" id="sidePanel">
+            <div class="panel-tabs">
+                <div class="panel-tab active" onclick="switchTab('members')">👥 成员 (<span id="memberCount">1</span>)</div>
+                <div class="panel-tab" onclick="switchTab('chat')">💬 聊天</div>
+            </div>
+
+            <!-- 成员列表 -->
+            <div class="panel-content" id="membersPanel">
+                <div id="membersList"></div>
+            </div>
+
+            <!-- 聊天面板 -->
+            <div class="panel-content" id="chatPanel" style="display:none; padding:0; overflow:hidden;">
+                <div class="chat-messages" id="meetingChatMessages"></div>
+                <div class="chat-input-area">
+                    <input type="text" class="chat-input" id="meetingChatInput" placeholder="发送消息..." onkeypress="handleChatKeypress(event)">
+                    <button class="send-btn" onclick="sendMeetingMessage()">➤</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部控制栏 -->
+    <div class="bottom-bar">
+        <button class="control-btn mic" id="micBtn" data-tooltip="麦克风" onclick="toggleMic()">🎤</button>
+        <button class="control-btn video" id="videoBtn" data-tooltip="摄像头" onclick="toggleCamera()">📹</button>
+        <button class="control-btn screen off" id="screenBtn" data-tooltip="屏幕共享" onclick="toggleScreenShare()">🖥️</button>
+        <button class="control-btn chat-toggle" data-tooltip="聊天" onclick="switchTab('chat')">💬</button>
+        <button class="control-btn hang-up" data-tooltip="挂断" onclick="leaveMeeting()">📞</button>
+    </div>
+
+    <script>
+        // 状态变量
+        let localStream = null;
+        let cameraStream = null;
+        let screenStream = null;
+        let isMicOn = true;
+        let isVideoOn = true;
+        let isScreenSharing = false;
+        let meetingStartTime = null;
+        let durationInterval = null;
+
+        // WebRTC相关
+        let signalingWs = null;
+        let peerConnections = {}; // sessionId -> RTCPeerConnection
+        const iceServers = {
+            iceServers: [
+                { urls: 'stun:stun.l.google.com:19302' },
+                { urls: 'stun:stun1.l.google.com:19302' }
+            ]
+        };
+
+        // 用户信息
+        let userInfo = null;
+        let currentRoomId = null;
+        const token = sessionStorage.getItem('token');
+        const API = 'http://localhost:8081/api';
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadUserInfo();
+            initMeeting();
+            startDurationTimer();
+            loadMembers();
+        });
+
+        async function loadUserInfo() {
+            try {
+                const res = await fetch(API + '/user/info', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const data = await res.json();
+                if (data.code === 1) {
+                    userInfo = data.data;
+                    document.getElementById('localName').textContent = userInfo.username;
+                    document.getElementById('localAvatar').textContent = userInfo.username.charAt(0).toUpperCase();
+                    document.getElementById('meetingTitle').textContent = userInfo.username + ' 的非遗传承会议';
+
+                    // 根据角色显示不同的占位标签
+                    const role = userInfo.role;
+                    let roleText = '参会成员';
+                    if (role === 3 || role === '3') roleText = '管理员 · 会议发起人';
+                    else if (role === 2 || role === '2') roleText = '传承人 · 会议发起人';
+                    else roleText = '参会成员';
+                    document.getElementById('localRole').textContent = roleText;
+                }
+            } catch(e) {
+                console.error('加载用户信息失败:', e);
+            }
+        }
+
+        let ws = null;
+
+        function initMeeting() {
+            // 从URL获取房间ID
+            const urlParams = new URLSearchParams(window.location.search);
+            currentRoomId = urlParams.get('roomId');
+
+            if (currentRoomId) {
+                document.getElementById('meetingId').textContent = 'Room-' + currentRoomId;
+                initLocalMedia();
+                connectSignalingWebSocket();
+                connectMeetingWebSocket();
+                loadChatHistory();
+
+                // 只有管理员(3)和传承人(2)才发送会议开始通知
+                const userRole = userInfo?.role;
+                if (userRole === 2 || userRole === '2' || userRole === 3 || userRole === '3') {
+                    notifyMembersMeetingStarted();
+                }
+            } else {
+                alert('缺少房间参数');
+                window.close();
+            }
+        }
+
+        // 通知群内所有成员视频会议已开始
+        async function notifyMembersMeetingStarted() {
+            try {
+                // 获取房间成员列表
+                const membersRes = await fetch(`${API}/chat/room/${currentRoomId}/members`, {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const membersData = await membersRes.json();
+
+                if (membersData.code === 1 && membersData.data) {
+                    // 向每个成员发送会议通知
+                    for (const member of membersData.data) {
+                        if (member.userId && member.userId !== userInfo?.id) {
+                            try {
+                                await fetch(`${API}/notification/send`, {
+                                    method: 'POST',
+                                    headers: {
+                                        'Authorization': 'Bearer ' + token,
+                                        'Content-Type': 'application/json'
+                                    },
+                                    body: JSON.stringify({
+                                        userId: member.userId,
+                                        title: '视频会议邀请',
+                                        content: `${userInfo?.username || '有人'} 已开启视频会议，点击加入：${window.location.href}`,
+                                        type: 'MEETING'
+                                    })
+                                });
+                            } catch(e) {}
+                        }
+                    }
+                    console.log('[视频会议] 已通知 ' + membersData.data.length + ' 位成员');
+                }
+
+                // 同时在聊天室发送会议开始消息
+                await fetch(`${API}/chat/message/send`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': 'Bearer ' + token,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        roomId: currentRoomId,
+                        content: '🎬 视频会议已开始，点击此处加入：' + window.location.href,
+                        type: 'SYSTEM'
+                    })
+                });
+            } catch(e) {
+                console.error('[视频会议] 通知成员失败:', e);
+            }
+        }
+
+        // ==================== WebRTC Signaling WebSocket ====================
+        function connectSignalingWebSocket() {
+            if (!token || !currentRoomId) return;
+            const wsUrl = `ws://localhost:8081/ws/meeting?token=${token}&roomId=${currentRoomId}`;
+            signalingWs = new WebSocket(wsUrl);
+
+            signalingWs.onopen = () => {
+                console.log('[WebRTC] 信令服务器已连接');
+                // 请求房间内现有成员列表
+                signalingWs.send(JSON.stringify({ type: 'join-room' }));
+            };
+
+            signalingWs.onmessage = async (event) => {
+                try {
+                    const msg = JSON.parse(event.data);
+                    console.log('[WebRTC] 收到信令:', msg.type, msg);
+
+                    if (msg.type === 'user-joined') {
+                        // 有新用户加入，创建offer
+                        await createOffer(msg.sessionId, msg.username);
+                    } else if (msg.type === 'existing-member') {
+                        // 房间内已有成员，等待他们发送offer
+                        console.log('[WebRTC] 现有成员:', msg.username, msg.sessionId);
+                    } else if (msg.type === 'user-left') {
+                        // 用户离开，关闭连接
+                        removePeerConnection(msg.sessionId);
+                    } else if (msg.type === 'offer') {
+                        // 收到offer，创建answer
+                        await handleOffer(msg);
+                    } else if (msg.type === 'answer') {
+                        // 收到answer
+                        await handleAnswer(msg);
+                    } else if (msg.type === 'ice-candidate') {
+                        // 收到ICE候选
+                        await handleIceCandidate(msg);
+                    }
+                } catch(e) {
+                    console.error('[WebRTC] 处理信令失败:', e);
+                }
+            };
+
+            signalingWs.onclose = () => {
+                console.log('[WebRTC] 信令服务器已断开');
+            };
+
+            signalingWs.onerror = (err) => {
+                console.error('[WebRTC] 信令服务器错误:', err);
+            };
+        }
+
+        // 创建RTCPeerConnection
+        function createPeerConnection(sessionId, username) {
+            if (peerConnections[sessionId]) {
+                return peerConnections[sessionId];
+            }
+
+            const pc = new RTCPeerConnection(iceServers);
+            peerConnections[sessionId] = pc;
+
+            // 添加本地流到连接
+            if (localStream) {
+                localStream.getTracks().forEach(track => {
+                    pc.addTrack(track, localStream);
+                });
+            }
+
+            // 监听远程流
+            pc.ontrack = (event) => {
+                console.log('[WebRTC] 收到远程流:', username, event.streams);
+                if (event.streams && event.streams[0]) {
+                    addRemoteVideo(sessionId, username, event.streams[0]);
+                }
+            };
+
+            // 监听ICE候选
+            pc.onicecandidate = (event) => {
+                if (event.candidate && signalingWs && signalingWs.readyState === WebSocket.OPEN) {
+                    signalingWs.send(JSON.stringify({
+                        type: 'ice-candidate',
+                        targetSessionId: sessionId,
+                        candidate: event.candidate
+                    }));
+                }
+            };
+
+            pc.onconnectionstatechange = () => {
+                console.log('[WebRTC] 连接状态变化:', username, pc.connectionState);
+                if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') {
+                    removeRemoteVideo(sessionId);
+                }
+            };
+
+            return pc;
+        }
+
+        // 创建并发送offer
+        async function createOffer(sessionId, username) {
+            const pc = createPeerConnection(sessionId, username);
+            try {
+                const offer = await pc.createOffer();
+                await pc.setLocalDescription(offer);
+
+                if (signalingWs && signalingWs.readyState === WebSocket.OPEN) {
+                    signalingWs.send(JSON.stringify({
+                        type: 'offer',
+                        targetSessionId: sessionId,
+                        sdp: offer.sdp
+                    }));
+                    console.log('[WebRTC] 发送offer给:', username);
+                }
+            } catch(e) {
+                console.error('[WebRTC] 创建offer失败:', e);
+            }
+        }
+
+        // 处理收到的offer
+        async function handleOffer(msg) {
+            const pc = createPeerConnection(msg.sessionId, msg.username);
+            try {
+                await pc.setRemoteDescription(new RTCSessionDescription({ type: 'offer', sdp: msg.sdp }));
+                const answer = await pc.createAnswer();
+                await pc.setLocalDescription(answer);
+
+                if (signalingWs && signalingWs.readyState === WebSocket.OPEN) {
+                    signalingWs.send(JSON.stringify({
+                        type: 'answer',
+                        targetSessionId: msg.sessionId,
+                        sdp: answer.sdp
+                    }));
+                    console.log('[WebRTC] 发送answer给:', msg.username);
+                }
+            } catch(e) {
+                console.error('[WebRTC] 处理offer失败:', e);
+            }
+        }
+
+        // 处理收到的answer
+        async function handleAnswer(msg) {
+            const pc = peerConnections[msg.sessionId];
+            if (pc) {
+                try {
+                    await pc.setRemoteDescription(new RTCSessionDescription({ type: 'answer', sdp: msg.sdp }));
+                    console.log('[WebRTC] 设置远程描述成功:', msg.sessionId);
+                } catch(e) {
+                    console.error('[WebRTC] 处理answer失败:', e);
+                }
+            }
+        }
+
+        // 处理ICE候选
+        async function handleIceCandidate(msg) {
+            const pc = peerConnections[msg.sessionId];
+            if (pc && msg.candidate) {
+                try {
+                    await pc.addIceCandidate(new RTCIceCandidate(msg.candidate));
+                    console.log('[WebRTC] 添加ICE候选成功:', msg.sessionId);
+                } catch(e) {
+                    console.error('[WebRTC] 添加ICE候选失败:', e);
+                }
+            }
+        }
+
+        // 添加远程视频
+        function addRemoteVideo(sessionId, username, stream) {
+            let container = document.getElementById('remote-video-' + sessionId);
+            if (!container) {
+                container = document.createElement('div');
+                container.className = 'video-container';
+                container.id = 'remote-video-' + sessionId;
+                container.innerHTML = `
+                    <video autoplay playsinline style="width:100%;height:100%;object-fit:cover;background:#000;"></video>
+                    <div class="video-placeholder" style="display:none;">
+                        <div class="avatar-large">${username ? username.charAt(0).toUpperCase() : '?'}</div>
+                        <div class="participant-name">${username || '未知用户'}</div>
+                    </div>
+                    <div class="mic-indicator mic-on">🎤</div>
+                    <button class="fullscreen-btn" onclick="toggleFullscreen('remote-video-${sessionId}')">⛶</button>
+                `;
+                document.getElementById('videoArea').appendChild(container);
+            }
+
+            const video = container.querySelector('video');
+            video.srcObject = stream;
+            video.style.display = 'block';
+            container.querySelector('.video-placeholder').style.display = 'none';
+
+            console.log('[WebRTC] 远程视频已添加:', username);
+        }
+
+        // 移除远程视频
+        function removeRemoteVideo(sessionId) {
+            const container = document.getElementById('remote-video-' + sessionId);
+            if (container) {
+                container.remove();
+                console.log('[WebRTC] 远程视频已移除:', sessionId);
+            }
+        }
+
+        // 移除PeerConnection
+        function removePeerConnection(sessionId) {
+            const pc = peerConnections[sessionId];
+            if (pc) {
+                pc.close();
+                delete peerConnections[sessionId];
+            }
+            removeRemoteVideo(sessionId);
+        }
+
+        function connectMeetingWebSocket() {
+            if (!token || !currentRoomId) return;
+            const wsUrl = `ws://localhost:8081/ws/chat?token=${token}&roomId=${currentRoomId}`;
+            ws = new WebSocket(wsUrl);
+
+            ws.onopen = () => {
+                console.log('会议聊天WebSocket已连接');
+            };
+
+            ws.onmessage = (event) => {
+                try {
+                    const msg = JSON.parse(event.data);
+                    if (msg.type === 'CHAT' && msg.senderName !== userInfo?.username) {
+                        addChatMessage(msg.senderName, msg.content, false);
+                    }
+                } catch(e) {}
+            };
+
+            ws.onclose = () => {
+                console.log('会议聊天WebSocket已断开');
+            };
+
+            ws.onerror = (err) => {
+                console.error('WebSocket错误:', err);
+            };
+        }
+
+        async function loadChatHistory() {
+            try {
+                const res = await fetch(`${API}/chat/room/${currentRoomId}/messages`, {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const data = await res.json();
+                if (data.code === 1 && data.data) {
+                    const container = document.getElementById('meetingChatMessages');
+                    container.innerHTML = '';
+                    data.data.forEach(msg => {
+                        const isSelf = msg.senderName === userInfo?.username;
+                        addChatMessage(msg.senderName, msg.content, isSelf);
+                    });
+                }
+            } catch(e) {}
+        }
+
+        async function initLocalMedia() {
+            try {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    throw new Error('浏览器不支持媒体设备访问，请使用HTTPS或localhost');
+                }
+
+                console.log('[视频会议] 开始获取本地摄像头...');
+
+                // 第一步：尝试获取视频（不指定分辨率，提高兼容性）
+                try {
+                    localStream = await navigator.mediaDevices.getUserMedia({
+                        video: true,
+                        audio: true
+                    });
+                } catch (e1) {
+                    console.log('[视频会议] 音视频同时获取失败，尝试仅视频:', e1.name);
+                    // 如果音视频同时获取失败，尝试仅视频
+                    localStream = await navigator.mediaDevices.getUserMedia({
+                        video: true,
+                        audio: false
+                    });
+                }
+
+                console.log('[视频会议] 媒体设备获取成功，tracks:', localStream.getTracks().length);
+                localStream.getTracks().forEach(t => {
+                    console.log('[视频会议] track:', t.kind, t.label, t.readyState);
+                });
+
+                const videoEl = document.getElementById('localVideo');
+
+                // 使用srcObject设置视频流
+                videoEl.srcObject = localStream;
+
+                // 确保video元素可见，placeholder隐藏
+                videoEl.style.display = 'block';
+                document.getElementById('localPlaceholder').style.display = 'none';
+
+                // 强制播放视频
+                const playPromise = videoEl.play();
+                if (playPromise !== undefined) {
+                    playPromise.then(() => {
+                        console.log('[视频会议] 视频播放成功');
+                    }).catch(err => {
+                        console.log('[视频会议] 视频播放被阻止，尝试静音后播放:', err);
+                        videoEl.muted = true;
+                        videoEl.play().catch(e => console.log('[视频会议] 静音播放也失败:', e));
+                    });
+                }
+
+                // 监听视频数据加载
+                videoEl.onloadeddata = () => {
+                    console.log('[视频会议] 视频数据已加载，尺寸:', videoEl.videoWidth, 'x', videoEl.videoHeight);
+                };
+
+                isVideoOn = true;
+                isMicOn = localStream.getAudioTracks().length > 0;
+                updateVideoBtn();
+                updateMicBtn();
+
+                console.log('[视频会议] 本地摄像头画面已显示');
+            } catch(err) {
+                console.error('[视频会议] 获取媒体设备失败:', err.name, err.message);
+                document.getElementById('localVideo').style.display = 'none';
+                document.getElementById('localPlaceholder').style.display = 'flex';
+                isVideoOn = false;
+                isMicOn = false;
+                updateVideoBtn();
+                updateMicBtn();
+
+                let errorMsg = '无法访问摄像头';
+                let errorDetail = '您可以继续使用文字聊天功能';
+                if (err.name === 'NotAllowedError') {
+                    errorMsg = '摄像头权限被拒绝';
+                    errorDetail = '请在浏览器地址栏左侧点击权限图标，允许访问摄像头和麦克风';
+                } else if (err.name === 'NotFoundError') {
+                    errorMsg = '未检测到摄像头设备';
+                    errorDetail = '请确认摄像头已正确连接并已被其他程序释放';
+                } else if (err.name === 'NotReadableError') {
+                    errorMsg = '摄像头被其他程序占用';
+                    errorDetail = '请关闭其他使用摄像头的程序（如微信、QQ、Zoom等）后重试';
+                } else if (err.name === 'OverconstrainedError') {
+                    errorMsg = '摄像头不满足要求';
+                    errorDetail = '尝试使用其他分辨率';
+                }
+
+                const placeholder = document.getElementById('localPlaceholder');
+                if (placeholder) {
+                    placeholder.innerHTML = `
+                        <div style="text-align:center; color:#888;">
+                            <div style="font-size:40px; margin-bottom:10px;">📷</div>
+                            <div style="font-size:14px; font-weight:500; color:#ccc;">${errorMsg}</div>
+                            <div style="font-size:11px; margin-top:6px; color:#666;">${errorDetail}</div>
+                            <div style="font-size:10px; margin-top:4px; color:#555;">(${err.name}: ${err.message})</div>
+                            <button onclick="initLocalMedia()" style="margin-top:12px; padding:6px 16px; background:linear-gradient(135deg,#4CAF50,#45a049); color:white; border:none; border-radius:16px; cursor:pointer; font-size:12px;">重新尝试</button>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        function toggleMic() {
+            if (localStream) {
+                const audioTracks = localStream.getAudioTracks();
+                audioTracks.forEach(track => {
+                    track.enabled = !track.enabled;
+                });
+                isMicOn = !isMicOn;
+                updateMicBtn();
+                updateLocalMicIndicator();
+            }
+        }
+
+        function toggleCamera() {
+            if (localStream) {
+                const videoTracks = localStream.getVideoTracks();
+                videoTracks.forEach(track => {
+                    track.enabled = !track.enabled;
+                });
+                isVideoOn = !isVideoOn;
+                updateVideoBtn();
+
+                if (!isVideoOn) {
+                    document.getElementById('localVideo').style.display = 'none';
+                    document.getElementById('localPlaceholder').style.display = 'flex';
+                } else {
+                    document.getElementById('localVideo').style.display = 'block';
+                    document.getElementById('localPlaceholder').style.display = 'none';
+                }
+            }
+        }
+
+        async function toggleScreenShare() {
+            try {
+                if (!isScreenSharing) {
+                    // 保存当前摄像头流的引用
+                    cameraStream = localStream;
+
+                    // 获取屏幕共享流
+                    screenStream = await navigator.mediaDevices.getDisplayMedia({
+                        video: { cursor: "always" },
+                        audio: true
+                    });
+
+                    // 将屏幕共享流替换到本地视频元素（直接替换画面）
+                    const videoEl = document.getElementById('localVideo');
+                    videoEl.srcObject = screenStream;
+                    videoEl.style.display = 'block';
+                    document.getElementById('localPlaceholder').style.display = 'none';
+
+                    // 显示屏幕共享横幅
+                    document.getElementById('screenBanner').style.display = 'block';
+
+                    // 暂停摄像头轨道（不停止，以便恢复）
+                    if (cameraStream) {
+                        cameraStream.getVideoTracks().forEach(t => t.enabled = false);
+                    }
+
+                    isScreenSharing = true;
+
+                    // 监听用户通过浏览器UI停止共享
+                    screenStream.getVideoTracks()[0].onended = () => {
+                        stopScreenShare();
+                    };
+
+                    console.log('[视频会议] 屏幕共享已开始');
+                } else {
+                    stopScreenShare();
+                }
+                updateScreenBtn();
+            } catch(err) {
+                console.error('[视频会议] 屏幕共享失败:', err);
+                if (err.name !== 'AbortError') {
+                    alert('无法启动屏幕共享，请检查浏览器权限设置');
+                }
+            }
+        }
+
+        function stopScreenShare() {
+            // 停止屏幕共享流
+            if (screenStream) {
+                screenStream.getTracks().forEach(track => track.stop());
+                screenStream = null;
+            }
+
+            // 恢复摄像头画面
+            if (cameraStream) {
+                const videoEl = document.getElementById('localVideo');
+                videoEl.srcObject = cameraStream;
+                videoEl.style.display = 'block';
+                document.getElementById('localPlaceholder').style.display = 'none';
+                cameraStream.getVideoTracks().forEach(t => t.enabled = true);
+                cameraStream = null;
+            }
+
+            // 隐藏屏幕共享横幅
+            document.getElementById('screenBanner').style.display = 'none';
+
+            isScreenSharing = false;
+            updateScreenBtn();
+            console.log('[视频会议] 屏幕共享已停止，摄像头画面已恢复');
+        }
+
+        function updateMicBtn() {
+            const btn = document.getElementById('micBtn');
+            if (isMicOn) {
+                btn.classList.remove('off');
+                btn.textContent = '🎤';
+            } else {
+                btn.classList.add('off');
+                btn.textContent = '🔇';
+            }
+        }
+
+        function updateVideoBtn() {
+            const btn = document.getElementById('videoBtn');
+            if (isVideoOn) {
+                btn.classList.remove('off');
+                btn.textContent = '📹';
+            } else {
+                btn.classList.add('off');
+                btn.textContent = '⚫';
+            }
+        }
+
+        function updateScreenBtn() {
+            const btn = document.getElementById('screenBtn');
+            if (isScreenSharing) {
+                btn.classList.remove('off');
+                btn.style.background = 'linear-gradient(135deg, #E91E63, #C2185B)';
+            } else {
+                btn.classList.add('off');
+                btn.style.background = '';
+            }
+        }
+
+        function updateLocalMicIndicator() {
+            const indicator = document.getElementById('localMicIndicator');
+            if (isMicOn) {
+                indicator.className = 'mic-indicator mic-on';
+                indicator.textContent = '🎤 麦克风开启';
+            } else {
+                indicator.className = 'mic-indicator mic-off';
+                indicator.textContent = '🔇 麦克风关闭';
+            }
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.panel-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.panel-content').forEach(p => p.style.display = 'none');
+
+            if (tab === 'members') {
+                document.querySelector('.panel-tabs .panel-tab:first-child').classList.add('active');
+                document.getElementById('membersPanel').style.display = 'block';
+            } else {
+                document.querySelector('.panel-tabs .panel-tab:last-child').classList.add('active');
+                document.getElementById('chatPanel').style.display = 'flex';
+            }
+        }
+
+        function togglePanel() {
+            const panel = document.getElementById('sidePanel');
+            panel.style.display = panel.style.display === 'none' ? 'flex' : 'none';
+        }
+
+        // 视频会议在线成员（从WebSocket获取）
+        let meetingMembers = new Map();
+
+        async function loadMembers() {
+            // 显示视频会议中的实际在线人员
+            const list = document.getElementById('membersList');
+            const colors = ['#4a90d9', '#e74c3c', '#2ecc71', '#f39c12', '#9b59b6', '#1abc9c'];
+
+            // 获取本地用户信息
+            const localName = userInfo?.username || '我';
+            const localRole = userInfo?.role;
+            let localRoleText = '参会成员';
+            if (localRole === 3 || localRole === '3') localRoleText = '管理员 · 会议发起人';
+            else if (localRole === 2 || localRole === '2') localRoleText = '传承人 · 会议发起人';
+
+            // 构建在线成员列表（本地 + 远程）
+            let allMembers = [];
+
+            // 添加本地用户
+            allMembers.push({
+                name: localName,
+                roleText: localRoleText,
+                roleClass: localRole === 3 ? 'role-admin' : (localRole === 2 ? 'role-host' : 'role-member'),
+                isLocal: true
+            });
+
+            // 添加远程连接的参会者
+            Object.keys(peerConnections).forEach((sessionId, index) => {
+                // 从sessionUsers获取用户信息（通过WebSocket）
+                allMembers.push({
+                    name: '参会者 ' + (index + 1),
+                    roleText: '参会成员',
+                    roleClass: 'role-member',
+                    isLocal: false
+                });
+            });
+
+            document.getElementById('memberCount').textContent = allMembers.length;
+
+            list.innerHTML = allMembers.map((m, index) => {
+                const color = colors[index % colors.length];
+                return `
+                    <div class="member-item">
+                        <div class="member-avatar" style="background:${color}">${m.name.charAt(0).toUpperCase()}</div>
+                        <div class="member-info">
+                            <div class="member-name">${m.name} ${m.isLocal ? '(我)' : ''}</div>
+                            <div class="member-status">会议中 · ${m.roleText}</div>
+                        </div>
+                        <span class="member-role-badge ${m.roleClass}">${m.roleText.split(' · ')[0]}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function handleChatKeypress(event) {
+            if (event.key === 'Enter') {
+                sendMeetingMessage();
+            }
+        }
+
+        async function sendMeetingMessage() {
+            const input = document.getElementById('meetingChatInput');
+            const content = input.value.trim();
+            if (!content || !userInfo || !currentRoomId) return;
+
+            addChatMessage(userInfo.username, content, true);
+            input.value = '';
+
+            // 通过API发送消息到服务器
+            try {
+                await fetch(`${API}/chat/message/send`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': 'Bearer ' + token,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        roomId: currentRoomId,
+                        content: content,
+                        type: 'CHAT'
+                    })
+                });
+            } catch(e) {
+                console.error('发送消息失败:', e);
+            }
+        }
+
+        function addChatMessage(name, content, isSelf) {
+            const container = document.getElementById('meetingChatMessages');
+            const time = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+
+            const msgHtml = `
+                <div class="chat-msg">
+                    <div class="chat-msg-header">
+                        <span class="chat-msg-name" style="color:${isSelf ? '#4CAF50' : '#2196F3'}">${name}</span>
+                        <span class="chat-msg-time">${time}</span>
+                    </div>
+                    <div class="chat-msg-content">${content}</div>
+                </div>
+            `;
+
+            container.insertAdjacentHTML('beforeend', msgHtml);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function startDurationTimer() {
+            meetingStartTime = Date.now();
+            durationInterval = setInterval(updateDuration, 1000);
+        }
+
+        function updateDuration() {
+            const elapsed = Math.floor((Date.now() - meetingStartTime) / 1000);
+            const hours = Math.floor(elapsed / 3600).toString().padStart(2, '0');
+            const minutes = Math.floor((elapsed % 3600) / 60).toString().padStart(2, '0');
+            const seconds = (elapsed % 60).toString().padStart(2, '0');
+            document.getElementById('duration').textContent = `${hours}:${minutes}:${seconds}`;
+        }
+
+        function toggleFullscreen(containerId) {
+            const elem = document.getElementById(containerId);
+            if (!document.fullscreenElement) {
+                elem.requestFullscreen().catch(err => console.log(err));
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        async function leaveMeeting() {
+            if (confirm('确定要离开会议吗？')) {
+                // 如果是会议发起人或管理员，结束会议
+                const userRole = userInfo?.role;
+                const isHost = userRole === 2 || userRole === '2' || userRole === 3 || userRole === '3';
+                if (isHost && currentRoomId) {
+                    try {
+                        await fetch(`${API}/chat/room/${currentRoomId}/meeting/end`, {
+                            method: 'POST',
+                            headers: { 'Authorization': 'Bearer ' + token }
+                        });
+                        console.log('[视频会议] 会议已结束');
+                    } catch(e) {
+                        console.error('[视频会议] 结束会议失败:', e);
+                    }
+                }
+
+                // 关闭所有WebRTC连接
+                Object.keys(peerConnections).forEach(sessionId => {
+                    removePeerConnection(sessionId);
+                });
+
+                // 关闭信令WebSocket
+                if (signalingWs) {
+                    signalingWs.close();
+                }
+
+                // 停止所有媒体流
+                if (localStream) {
+                    localStream.getTracks().forEach(track => track.stop());
+                }
+                stopScreenShare();
+
+                // 清除定时器
+                if (durationInterval) {
+                    clearInterval(durationInterval);
+                }
+
+                // 返回聊天页面
+                window.location.href = 'chat.html';
+            }
+        }
+
+        // 页面卸载时清理
+        window.addEventListener('beforeunload', () => {
+            Object.keys(peerConnections).forEach(sessionId => {
+                removePeerConnection(sessionId);
+            });
+            if (signalingWs) signalingWs.close();
+            if (localStream) {
+                localStream.getTracks().forEach(track => track.stop());
+            }
+            stopScreenShare();
+        });
+    </script>
+</body>
+</html>

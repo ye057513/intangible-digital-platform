@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>视频教学 - 非遗数字化传承平台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --primary: #8B4513; --secondary: #DAA520; --dark: #2C1810; --light: #FFF8DC; --text: #333; --text-light: #666; --border: #e0e0e0; --error: #e74c3c; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: var(--light); color: var(--text); }
+        .top-bar { background: var(--dark); color: rgba(255,255,255,0.7); padding: 8px 40px; display: flex; justify-content: space-between; font-size: 13px; }
+        .top-bar a { color: rgba(255,255,255,0.7); text-decoration: none; }
+        .top-bar a:hover { color: white; }
+        .header { background: linear-gradient(135deg, var(--dark) 0%, var(--primary) 100%); color: white; padding: 25px 40px; display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { font-size: 24px; letter-spacing: 2px; }
+        .header-actions { display: flex; gap: 12px; align-items: center; }
+        .btn { padding: 10px 22px; border: none; border-radius: 25px; cursor: pointer; font-size: 14px; font-weight: 500; text-decoration: none; display: inline-block; transition: all 0.3s; }
+        .btn-primary { background: var(--secondary); color: var(--dark); }
+        .btn-primary:hover { background: #FFD700; transform: translateY(-2px); }
+        .btn-outline { background: transparent; color: white; border: 1px solid rgba(255,255,255,0.5); }
+        .btn-outline:hover { background: rgba(255,255,255,0.1); }
+        .user-menu { position: relative; }
+        .user-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--secondary); color: var(--dark); display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: bold; font-size: 16px; border: 2px solid rgba(255,255,255,0.2); transition: all 0.3s; }
+        .user-avatar:hover { transform: scale(1.05); border-color: white; }
+        .user-dropdown { position: absolute; top: 50px; right: 0; background: white; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); min-width: 180px; display: none; z-index: 100; border: 1px solid var(--border); overflow: hidden; }
+        .user-dropdown.show { display: block; }
+        .user-dropdown-item { padding: 12px 20px; color: #333 !important; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 10px; font-size: 14px; text-decoration: none; }
+        .user-dropdown-item:hover { background: var(--light); color: var(--primary) !important; }
+        .user-dropdown-item.danger { color: #e74c3c !important; }
+        .user-info { padding: 15px 20px; border-bottom: 1px solid #eee; background: #fcfaf5; }
+        .user-info .name { font-weight: 600; color: #333; font-size: 15px; }
+        .user-info .role { font-size: 12px; color: #888; margin-top: 4px; }
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        .filter-bar { display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; }
+        .filter-bar select { padding: 10px 15px; border: 2px solid var(--border); border-radius: 8px; font-size: 14px; outline: none; }
+        .filter-bar select:focus { border-color: var(--primary); }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 25px; }
+        .card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.08); transition: all 0.3s ease; cursor: pointer; }
+        .card:hover { transform: translateY(-8px); box-shadow: 0 15px 35px rgba(233,69,96,0.18); }
+        .card-cover { height: 180px; background: linear-gradient(135deg, #e94560, #ff6b6b); display: flex; align-items: center; justify-content: center; font-size: 55px; position: relative; overflow: hidden; cursor: pointer; }
+        .card-cover img { width: 100%; height: 100%; object-fit: cover; }
+        .card-cover::after { content: '▶'; position: absolute; width: 60px; height: 60px; background: rgba(0,0,0,0.6); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; opacity: 0; transition: opacity 0.3s; }
+        .card-cover:hover::after { opacity: 1; }
+        .card-cover.has-video::after { opacity: 1; }
+        .card-info { padding: 20px; }
+        .card-info h4 { font-size: 17px; margin-bottom: 8px; color: var(--text); }
+        .card-info p { color: var(--text-light); font-size: 14px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .card-meta { display: flex; justify-content: space-between; margin-top: 12px; font-size: 13px; color: #999; }
+        .empty-state { text-align: center; padding: 80px 20px; color: #999; grid-column: 1/-1; }
+        .empty-state .icon { font-size: 70px; margin-bottom: 20px; }
+        @media (max-width: 768px) {
+            .grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+            .header { flex-direction: column; text-align: center; gap: 15px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar"><span>欢迎来到非遗数字化文化传播平台</span><div><a href="../portal.html">返回首页</a></div></div>
+    <header class="header">
+        <h1>🎥 视频教学</h1>
+        <div class="header-actions" id="headerActions">
+            <a href="login.html" class="btn btn-outline">登录</a>
+            <a href="register.html" class="btn btn-primary">注册</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="filter-bar">
+            <select id="categoryFilter" onchange="loadVideosByCategory(this.value)">
+                <option value="">全部项目</option>
+            </select>
+        </div>
+        <div class="grid" id="videoGrid"></div>
+    </div>
+
+    <script>
+        const API = 'http://localhost:8081/api';
+
+        function checkLoginStatus() {
+            const token = sessionStorage.getItem('token');
+            const headerActions = document.getElementById('headerActions');
+
+            if (token) {
+                try {
+                    const parts = token.split('.');
+                    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+                    const jsonStr = decodeURIComponent(escape(atob(base64)));
+                    const payload = JSON.parse(jsonStr);
+                    const username = payload.username || '用户';
+                    const roleNames = { 1: '普通用户', 2: '非遗传承人', 3: '管理员' };
+                    const roleName = roleNames[payload.role] || '用户';
+                    const initial = username.charAt(0).toUpperCase();
+
+                    headerActions.innerHTML = `
+                        <div class="user-menu">
+                            <div class="user-avatar" onclick="toggleUserMenu()">${initial}</div>
+                            <div class="user-dropdown" id="userDropdown">
+                                <div class="user-info">
+                                    <div class="name">${username}</div>
+                                    <div class="role">${roleName}</div>
+                                </div>
+                                <div class="user-dropdown-item" onclick="goToDashboard()">👤 个人中心</div>
+                                <div class="user-dropdown-item" onclick="goToChat()">💬 聊天消息</div>
+                                <div class="user-dropdown-item danger" onclick="handleLogout()">🚪 退出登录</div>
+                            </div>
+                        </div>
+                    `;
+                } catch(e) {}
+            }
+        }
+
+        function toggleUserMenu() {
+            document.getElementById('userDropdown')?.classList.toggle('show');
+        }
+
+        function goToDashboard() {
+            const token = sessionStorage.getItem('token');
+            if (!token) { window.location.href = 'login.html'; return; }
+            try {
+                const parts = token.split('.');
+                const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+                const jsonStr = decodeURIComponent(escape(atob(base64)));
+                const payload = JSON.parse(jsonStr);
+                if (payload.role === 3) {
+                    const effectiveAdminType = (payload.adminType === 1 || payload.adminType == null) ? 1 : payload.adminType;
+                    window.location.href = effectiveAdminType === 1 ? 'admin.html' : 'manager-dashboard.html';
+                } else if (payload.role === 2) window.location.href = 'inheritor-dashboard.html';
+                else window.location.href = 'user-dashboard.html';
+            } catch(e) { window.location.href = 'login.html'; }
+        }
+
+        function goToChat() { window.location.href = 'chat.html'; }
+
+        function handleLogout() {
+            sessionStorage.removeItem('token');
+            sessionStorage.removeItem('currentUserId');
+            sessionStorage.removeItem('currentUsername');
+            window.location.reload();
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.user-menu')) document.getElementById('userDropdown')?.classList.remove('show');
+        });
+
+        async function loadVideosByCategory(categoryId = '') {
+            const grid = document.getElementById('videoGrid');
+            grid.innerHTML = '<div class="empty-state"><div class="icon">⏳</div><p>加载中...</p></div>';
+
+            try {
+                let url = `${API}/video/list`;
+
+                const res = await fetch(url);
+                const data = await res.json();
+
+                if (data.code === 1 && data.data && data.data.length > 0) {
+                    // 获取大分类列表
+                    let categoryMap = {};
+                    const categories = [
+                        { id: 1, name: '民间艺术' },
+                        { id: 2, name: '传统戏剧' },
+                        { id: 3, name: '传统技艺' },
+                        { id: 4, name: '传统医药' },
+                        { id: 5, name: '民俗' },
+                        { id: 6, name: '传统音乐' },
+                        { id: 7, name: '传统舞蹈' },
+                        { id: 8, name: '传统美术' }
+                    ];
+                    
+                    categories.forEach(c => { categoryMap[c.id] = c.name; });
+                    
+                    // 填充筛选下拉框
+                    const select = document.getElementById('categoryFilter');
+                    select.innerHTML = '<option value="">全部项目</option>';
+                    categories.forEach(c => {
+                        const option = document.createElement('option');
+                        option.value = c.id;
+                        option.textContent = c.name;
+                        select.appendChild(option);
+                    });
+
+                    // 按分类筛选视频
+                    let filteredVideos = data.data;
+                    if (categoryId) {
+                        // 获取所有非遗项目，建立id到分类的映射
+                        try {
+                            const cultureRes = await fetch(`${API}/culture/list`);
+                            const cultureData = await cultureRes.json();
+                            if (cultureData.code === 1 && cultureData.data) {
+                                const cultureMap = {};
+                                cultureData.data.forEach(culture => {
+                                    // 优先使用categoryId，兼容处理使用type映射
+                                    if (culture.categoryId) {
+                                        cultureMap[culture.id] = culture.categoryId.toString();
+                                    } else {
+                                        const typeToCategoryMap = {
+                                            '民间艺术': '1',
+                                            '传统戏剧': '2',
+                                            '传统技艺': '3',
+                                            '传统医药': '4',
+                                            '民俗': '5',
+                                            '传统音乐': '6',
+                                            '传统舞蹈': '7',
+                                            '传统美术': '8'
+                                        };
+                                        cultureMap[culture.id] = typeToCategoryMap[culture.type] || '';
+                                    }
+                                });
+                                
+                                // 根据视频关联的非遗项目的分类来筛选
+                                filteredVideos = data.data.filter(v => {
+                                    return cultureMap[v.cultureId] == categoryId;
+                                });
+                            }
+                        } catch(e) {
+                            console.error('加载非遗项目失败:', e);
+                            // 失败时回退到原来的筛选方式
+                            const categoryName = categoryMap[parseInt(categoryId)];
+                            filteredVideos = data.data.filter(v => {
+                                return v.title.includes(categoryName) || (v.description && v.description.includes(categoryName));
+                            });
+                        }
+                    }
+
+                    // 为每个视频关联分类名称
+                    const videosWithCategoryName = filteredVideos.map(v => ({
+                        ...v,
+                        cultureName: v.cultureName || '非遗教学'
+                    }));
+
+                    renderVideos(videosWithCategoryName);
+                } else {
+                    renderSampleVideos();
+                    
+                    // 即使没有真实数据也加载分类选项
+                    const categories = [
+                        { id: 1, name: '民间艺术' },
+                        { id: 2, name: '传统戏剧' },
+                        { id: 3, name: '传统技艺' },
+                        { id: 4, name: '传统医药' },
+                        { id: 5, name: '民俗' },
+                        { id: 6, name: '传统音乐' },
+                        { id: 7, name: '传统舞蹈' },
+                        { id: 8, name: '传统美术' }
+                    ];
+                    
+                    const select = document.getElementById('categoryFilter');
+                    categories.forEach(c => {
+                        const option = document.createElement('option');
+                        option.value = c.id;
+                        option.textContent = c.name;
+                        select.appendChild(option);
+                    });
+                }
+            } catch(err) {
+                console.error('Load videos error:', err);
+                renderSampleVideos();
+            }
+        }
+
+        function renderVideos(videos) {
+            const grid = document.getElementById('videoGrid');
+            grid.innerHTML = videos.map(v => `
+                <div class="card" onclick="viewVideo(${v.id || 'sample'})">
+                    <div class="card-cover ${v.videoUrl ? 'has-video' : ''}">
+                        ${v.coverUrl ? `<img src="${v.coverUrl}" alt="${v.title}" onerror="this.style.display='none';this.parentElement.innerHTML='🎬'">` : '🎬'}
+                    </div>
+                    <div class="card-info">
+                        <h4>${v.title || '未命名视频'}</h4>
+                        <p>${v.description || '暂无描述'}</p>
+                        <div class="card-meta">
+                            <span>${v.cultureName || '非遗教学'}</span>
+                            <span>👁️ ${v.viewCount || Math.floor(Math.random() * 5000)} 次观看</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderSampleVideos() {
+            const sampleVideos = [
+                { id: 1, title: '剪纸基础入门教程', description: '从零开始学习剪纸艺术，掌握基本折纸和剪裁技巧', cultureName: '剪纸', viewCount: 12580 },
+                { id: 2, title: '苏绣针法详解 - 平绣篇', description: '详细讲解苏绣平绣技法，适合初学者入门学习', cultureName: '苏绣', viewCount: 9860 },
+                { id: 3, title: '京剧脸谱绘制技艺', description: '国家级传承人亲授京剧脸谱绘制全过程', cultureName: '京剧', viewCount: 15230 },
+                { id: 4, title: '昆曲《牡丹亭》选段赏析', description: '经典昆曲唱段解析，感受中国戏曲之美', cultureName: '昆曲', viewCount: 8750 },
+                { id: 5, title: '景泰蓝制作工艺全流程', description: '探访景泰蓝工坊，揭秘掐丝珐琅的精湛工艺', cultureName: '景泰蓝', viewCount: 11200 },
+                { id: 6, title: '古琴演奏基础指法', description: '学习古琴基本指法和经典曲目《流水》', cultureName: '古琴', viewCount: 7680 },
+                { id: 7, title: '龙泉青瓷烧制技术', description: '千年青瓷烧制秘技，从制坯到入窑全程记录', cultureName: '龙泉青瓷', viewCount: 9340 },
+                { id: 8, title: '太极拳二十四式教学', description: '简化太极拳套路教学，强身健体首选', cultureName: '太极拳', viewCount: 18650 },
+                { id: 9, title: '端午节粽子包法大全', description: '南北粽子包法大比拼，甜粽咸粽总有一款适合你', cultureName: '端午节', viewCount: 14200 },
+                { id: 10, title: '刺绣图案设计入门', description: '学习传统刺绣图案设计原理和色彩搭配技巧', cultureName: '刺绣', viewCount: 6540 },
+                { id: 11, title: '皮影戏表演艺术', description: '了解皮影戏的历史渊源和操作技巧', cultureName: '民间艺术', viewCount: 5890 },
+                { id: 12, title: '中医针灸基础理论', description: '传承千年的中医智慧，了解人体经络和穴位', cultureName: '传统医药', viewCount: 12340 }
+            ];
+            renderVideos(sampleVideos);
+        }
+
+        function viewVideo(id) {
+            window.location.href = `video-detail.html?id=${id}`;
+        }
+
+        // 初始化
+        window.addEventListener('DOMContentLoaded', () => {
+            checkLoginStatus();
+            loadVideosByCategory();
+        });
+    </script>
+</body>
+</html>

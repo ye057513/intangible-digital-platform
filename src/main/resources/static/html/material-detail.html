@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>材料详情 - 非遗数字化传承平台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --primary: #8B4513; --primary-light: #A0522D; --secondary: #DAA520; --dark: #2C1810; --light: #FFF8DC; --gray: #F5F5DC; --text: #333; --text-light: #666; --border: #e0e0e0; }
+        body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: var(--light); color: var(--text); }
+        .top-bar { background: var(--dark); color: rgba(255,255,255,0.7); padding: 8px 40px; display: flex; justify-content: space-between; font-size: 13px; }
+        .top-bar a { color: rgba(255,255,255,0.7); text-decoration: none; }
+        .top-bar a:hover { color: white; }
+        .header { background: linear-gradient(135deg, var(--dark) 0%, var(--primary) 100%); padding: 25px 40px; display: flex; justify-content: space-between; align-items: center; color: white; }
+        .header h2 { font-size: 24px; letter-spacing: 2px; }
+        .header-actions { display: flex; gap: 12px; align-items: center; }
+        .btn { padding: 10px 22px; border: none; border-radius: 25px; cursor: pointer; font-size: 14px; font-weight: 500; text-decoration: none; display: inline-block; transition: all 0.3s; }
+        .btn-primary { background: var(--secondary); color: var(--dark); }
+        .btn-primary:hover { background: #FFD700; transform: translateY(-2px); }
+        .btn-outline { background: transparent; color: white; border: 1px solid rgba(255,255,255,0.5); }
+        .btn-outline:hover { background: rgba(255,255,255,0.1); }
+        .container { max-width: 900px; margin: 30px auto; padding: 0 20px; }
+        .material-detail { background: white; border-radius: 12px; padding: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); border-left: 4px solid var(--primary); }
+        .material-header { display: flex; gap: 30px; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+        .material-avatar { width: 120px; height: 120px; border-radius: 12px; background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; display: flex; align-items: center; justify-content: center; font-size: 48px; flex-shrink: 0; box-shadow: 0 4px 12px rgba(139,69,19,0.2); overflow: hidden; }
+        .material-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .material-basic { flex: 1; }
+        .material-basic h3 { font-size: 24px; color: var(--text); margin-bottom: 10px; }
+        .material-meta { display: flex; flex-wrap: wrap; gap: 20px; font-size: 14px; color: var(--text-light); margin-bottom: 15px; }
+        .material-meta span { display: flex; align-items: center; gap: 8px; }
+        .material-content { margin-top: 20px; }
+        .section { margin-bottom: 25px; }
+        .section h4 { font-size: 18px; color: var(--primary); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid var(--gray); }
+        .section p { font-size: 15px; line-height: 1.8; color: var(--text); }
+        .empty-state { text-align: center; padding: 80px 20px; color: #999; }
+        .empty-state .icon { font-size: 70px; margin-bottom: 20px; }
+        .empty-state p { font-size: 16px; }
+        .user-menu { position: relative; }
+        .user-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--secondary); color: var(--dark); display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: bold; font-size: 16px; border: 2px solid rgba(255,255,255,0.2); transition: all 0.3s; }
+        .user-avatar:hover { transform: scale(1.05); border-color: white; }
+        .user-dropdown { position: absolute; top: 50px; right: 0; background: white; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); min-width: 180px; display: none; z-index: 100; border: 1px solid var(--border); overflow: hidden; }
+        .user-dropdown.show { display: block; }
+        .user-dropdown-item { padding: 12px 20px; color: #333 !important; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 10px; font-size: 14px; text-decoration: none; }
+        .user-dropdown-item:hover { background: var(--light); color: var(--primary) !important; }
+        .user-dropdown-item.danger { color: #e74c3c !important; }
+        .user-info { padding: 15px 20px; border-bottom: 1px solid #eee; background: #fcfaf5; }
+        .user-info .name { font-weight: 600; color: #333; font-size: 15px; }
+        .user-info .role { font-size: 12px; color: #888; margin-top: 4px; }
+        @media (max-width: 768px) {
+            .material-header { flex-direction: column; text-align: center; }
+            .material-meta { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <div>欢迎来到非遗数字化文化传播平台</div>
+        <div><a href="javascript:history.back()" id="backLink">返回列表</a></div>
+    </div>
+    <div class="header">
+        <h2>📦 材料详情</h2>
+        <div class="header-actions" id="headerActions">
+            <a href="login.html" class="btn btn-outline">登录</a>
+            <a href="register.html" class="btn btn-primary">注册</a>
+        </div>
+    </div>
+    <div class="container">
+        <div class="material-detail" id="materialDetail">
+            <div class="empty-state">
+                <div class="icon">📦</div>
+                <p>加载中...</p>
+            </div>
+        </div>
+    </div>
+    <script>
+        function checkLoginStatus() {
+            const token = sessionStorage.getItem('token');
+            const headerActions = document.getElementById('headerActions');
+            if (token) {
+                try {
+                    const parts = token.split('.');
+                    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+                    const jsonStr = decodeURIComponent(escape(atob(base64)));
+                    const payload = JSON.parse(jsonStr);
+                    const username = payload.username || '用户';
+                    const roleNames = { 1: '普通用户', 2: '非遗传承人', 3: '管理员' };
+                    const roleName = roleNames[payload.role] || '用户';
+                    const initial = username.charAt(0).toUpperCase();
+                    headerActions.innerHTML = `
+                        <div class="user-menu">
+                            <div class="user-avatar" onclick="toggleUserMenu()">${initial}</div>
+                            <div class="user-dropdown" id="userDropdown">
+                                <div class="user-info">
+                                    <div class="name">${username}</div>
+                                    <div class="role">${roleName}</div>
+                                </div>
+                                <div class="user-dropdown-item" onclick="goToDashboard()">👤 个人中心</div>
+                                <div class="user-dropdown-item danger" onclick="handleLogout()">🚪 退出登录</div>
+                            </div>
+                        </div>
+                    `;
+                } catch(e) {}
+            }
+        }
+
+        function toggleUserMenu() {
+            const dropdown = document.getElementById('userDropdown');
+            if (dropdown) dropdown.classList.toggle('show');
+        }
+
+        function goToDashboard() {
+            const token = sessionStorage.getItem('token');
+            if (!token) { window.location.href = 'login.html'; return; }
+            try {
+                const parts = token.split('.');
+                const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+                const jsonStr = decodeURIComponent(escape(atob(base64)));
+                const payload = JSON.parse(jsonStr);
+                if (payload.role === 3) {
+                    const effectiveAdminType = (payload.adminType === 1 || payload.adminType == null) ? 1 : payload.adminType;
+                    window.location.href = effectiveAdminType === 1 ? 'admin.html' : 'manager-dashboard.html';
+                } else if (payload.role === 2) {
+                    window.location.href = 'inheritor-dashboard.html';
+                } else {
+                    window.location.href = 'user-dashboard.html';
+                }
+            } catch(e) { window.location.href = 'login.html'; }
+        }
+
+        function handleLogout() {
+            sessionStorage.removeItem('token');
+            sessionStorage.removeItem('currentUserId');
+            sessionStorage.removeItem('currentUsername');
+            window.location.reload();
+        }
+
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.user-menu')) {
+                document.getElementById('userDropdown')?.classList.remove('show');
+            }
+        });
+
+        checkLoginStatus();
+
+        const params = new URLSearchParams(window.location.search);
+        const materialId = params.get('id');
+        
+        async function api(url, method = 'GET', data = null) {
+            const options = { method };
+            if (data) {
+                options.headers = { 'Content-Type': 'application/json' };
+                options.body = JSON.stringify(data);
+            }
+            const response = await fetch(`/api${url}`, options);
+            return await response.json();
+        }
+        
+        async function loadMaterial() {
+            try {
+                const data = await api(`/material/${materialId}`);
+                const m = data.data;
+                
+                document.getElementById('materialDetail').innerHTML = `
+                    <div class="material-header">
+                        <div class="material-avatar">
+                            ${m.imageUrl ? `<img src="${m.imageUrl}" alt="${m.name}" onerror="this.style.display='none';this.parentElement.textContent='📦'">` : '📦'}
+                        </div>
+                        <div class="material-basic">
+                            <h3>${m.name || '未命名材料'}</h3>
+                            <div class="material-meta">
+                                <span>🏷️ 用途：${m.usage || '暂无'}</span>
+                                <span>📍 获取渠道：${m.source || '暂无'}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="material-content">
+                        <div class="section">
+                            <h4>📋 材料简介</h4>
+                            <p>${m.description || '暂无详细介绍'}</p>
+                        </div>
+                    </div>
+                `;
+            } catch(e) {
+                document.getElementById('materialDetail').innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">⚠️</div>
+                        <p>材料信息加载失败</p>
+                    </div>
+                `;
+            }
+        }
+        
+        if (materialId) {
+            loadMaterial();
+        }
+    </script>
+</body>
+</html>

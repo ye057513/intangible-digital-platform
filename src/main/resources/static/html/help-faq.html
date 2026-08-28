@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>常见问题 - 非遗数字化文化传播平台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #8B0000; --primary-light: #B22222; --secondary: #DAA520;
+            --dark: #1a0a0a; --light: #FFF8DC; --bg: #f5f0e8;
+            --text: #333; --text-light: #666; --border: #e0d5c5;
+        }
+        body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: var(--bg); color: var(--text); line-height: 1.8; }
+        .top-bar { background: var(--dark); color: rgba(255,255,255,0.6); font-size: 12px; padding: 5px 20px; display: flex; justify-content: space-between; }
+        .top-bar a { color: rgba(255,255,255,0.6); text-decoration: none; margin-left: 15px; }
+        .header { background: linear-gradient(135deg, var(--dark) 0%, var(--primary) 50%, var(--primary-light) 100%); color: white; padding: 0; }
+        .header-content { padding: 25px 40px; display: flex; justify-content: space-between; align-items: center; }
+        .logo-area { display: flex; align-items: center; gap: 15px; }
+        .logo-icon { font-size: 40px; }
+        .logo-text h1 { font-size: 22px; letter-spacing: 3px; }
+        .logo-text p { font-size: 12px; opacity: 0.8; letter-spacing: 2px; }
+        .nav-menu { background: rgba(0,0,0,0.2); }
+        .nav-menu ul { list-style: none; display: flex; justify-content: center; padding: 0; }
+        .nav-menu a { display: block; padding: 12px 25px; color: white; text-decoration: none; font-size: 14px; transition: all 0.3s; }
+        .nav-menu a:hover { background: rgba(255,255,255,0.1); }
+        .container { max-width: 900px; margin: 0 auto; padding: 40px 20px; }
+        .page-title { text-align: center; margin-bottom: 40px; }
+        .page-title h2 { font-size: 28px; color: var(--primary); margin-bottom: 10px; }
+        .page-title p { color: var(--text-light); }
+        /* FAQ样式 */
+        .faq-section { background: white; border-radius: 12px; padding: 30px; margin-bottom: 25px; box-shadow: 0 3px 15px rgba(0,0,0,0.08); }
+        .faq-section h3 { font-size: 20px; color: var(--primary); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid var(--border); }
+        .faq-item { border-bottom: 1px solid var(--border); }
+        .faq-item:last-child { border-bottom: none; }
+        .faq-question { padding: 18px 0; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: 500; color: var(--text); transition: all 0.3s; }
+        .faq-question:hover { color: var(--primary); }
+        .faq-question::after { content: '+'; font-size: 22px; color: var(--secondary); transition: all 0.3s; }
+        .faq-item.active .faq-question::after { content: '-'; }
+        .faq-answer { max-height: 0; overflow: hidden; transition: all 0.3s ease; }
+        .faq-item.active .faq-answer { max-height: 300px; padding-bottom: 18px; }
+        .faq-answer p { font-size: 14px; color: var(--text-light); line-height: 1.8; padding-right: 30px; }
+        .faq-answer a { color: var(--primary); text-decoration: none; }
+        .faq-answer a:hover { text-decoration: underline; }
+        /* 底部 */
+        .footer { background: var(--dark); color: rgba(255,255,255,0.5); padding: 30px 20px; text-align: center; font-size: 13px; margin-top: 40px; }
+        .footer a { color: rgba(255,255,255,0.5); text-decoration: none; margin: 0 10px; }
+        .footer a:hover { color: var(--secondary); }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <span>欢迎来到非遗数字化文化传播平台</span>
+        <div><a href="../portal.html">返回首页</a></div>
+    </div>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo-area">
+                <span class="logo-icon">🏮</span>
+                <div class="logo-text">
+                    <h1>非遗数字化文化传播平台</h1>
+                    <p>CHINA INTANGIBLE CULTURAL HERITAGE</p>
+                </div>
+            </div>
+        </div>
+        <nav class="nav-menu">
+            <ul>
+                <li><a href="../portal.html">首页</a></li>
+                <li><a href="help-guide.html">使用指南</a></li>
+                <li><a href="help-faq.html" style="background:rgba(255,255,255,0.15);">常见问题</a></li>
+                <li><a href="help-contact.html">联系我们</a></li>
+                <li><a href="help-feedback.html">意见反馈</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="page-title">
+            <h2>❓ 常见问题</h2>
+            <p>解答用户最常遇到的问题</p>
+        </div>
+
+        <div class="faq-section">
+            <h3>账号相关</h3>
+            <div class="faq-item">
+                <div class="faq-question">如何注册账号？</div>
+                <div class="faq-answer"><p>点击页面右上角的"登录"按钮，在登录页面选择"立即注册"，填写账号、密码、手机号等信息，选择用户角色（普通用户/传承人/管理员），完成注册即可。</p></div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">忘记密码怎么办？</div>
+                <div class="faq-answer"><p>在登录页面点击"忘记密码？"链接，输入注册时使用的手机号，系统会发送验证码到您的手机，验证通过后即可重置密码。</p></div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">一个手机号可以注册多个账号吗？</div>
+                <div class="faq-answer"><p>不可以。每个手机号只能注册一个账号，这是为了保障账号安全和信息真实性。</p></div>
+            </div>
+        </div>
+
+        <div class="faq-section">
+            <h3>传承人相关</h3>
+            <div class="faq-item">
+                <div class="faq-question">如何申请成为认证传承人？</div>
+                <div class="faq-answer"><p>注册时选择"传承人"角色，填写传承人姓名、级别（国家级/省级/市级/县级）、传承项目等信息。提交后等待管理员审核，审核通过后即可成为认证传承人。</p></div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">传承人工作台有哪些功能？</div>
+                <div class="faq-answer"><p>传承人工作台包含以下功能：视频管理（上传/管理教学视频）、协作房间（创建/加入交流房间）、材料管理（上传/管理非遗材料）、个人资料（维护传承人信息）、内容更新（更新非遗项目内容）。</p></div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">如何更新非遗项目内容？</div>
+                <div class="faq-answer"><p>登录传承人账号后，进入工作台"内容更新"页面，选择要更新的非遗项目（只能更新自己关联的项目），填写技艺新发展、作品案例等更新内容，点击"提交更新"即可。</p></div>
+            </div>
+        </div>
+
+        <div class="faq-section">
+            <h3>平台使用</h3>
+            <div class="faq-item">
+                <div class="faq-question">如何收藏感兴趣的非遗项目？</div>
+                <div class="faq-answer"><p>在非遗项目列表或详情页，点击项目卡片右上角的⭐收藏按钮，即可将项目加入个人收藏夹。登录后可在个人中心查看收藏列表。</p></div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">视频无法播放怎么办？</div>
+                <div class="faq-answer"><p>请检查网络连接是否正常，尝试刷新页面。如果问题持续，可能是视频文件正在处理中，请稍后再试。如仍有问题，请通过"意见反馈"联系我们。</p></div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">如何加入协作房间？</div>
+                <div class="faq-answer"><p>传承人可在工作台创建协作房间，生成房间邀请码。其他用户可通过邀请码加入房间，或在"协作房间"页面搜索公开房间加入。</p></div>
+            </div>
+        </div>
+
+        <div class="faq-section">
+            <h3>其他问题</h3>
+            <div class="faq-item">
+                <div class="faq-question">平台支持哪些浏览器？</div>
+                <div class="faq-answer"><p>推荐使用的浏览器：Chrome 90+、Firefox 88+、Safari 14+、Edge 90+。为了获得最佳体验，请确保浏览器为最新版本。</p></div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">如何联系平台客服？</div>
+                <div class="faq-answer"><p>您可以通过以下方式联系我们：邮箱 contact@ichina.cn、客服电话 400-888-8888，或访问<a href="help-contact.html">联系我们</a>页面获取更多信息。</p></div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <a href="../portal.html">返回首页</a> |
+        <a href="help-guide.html">使用指南</a> |
+        <a href="help-faq.html">常见问题</a> |
+        <a href="help-contact.html">联系我们</a> |
+        <a href="help-feedback.html">意见反馈</a>
+        <p style="margin-top:10px;">© 2026 非遗数字化文化传播平台 版权所有</p>
+    </footer>
+
+    <script>
+        // FAQ展开/收起
+        document.querySelectorAll('.faq-question').forEach(q => {
+            q.addEventListener('click', function() {
+                const item = this.parentElement;
+                const isActive = item.classList.contains('active');
+                // 关闭所有
+                document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('active'));
+                // 切换当前
+                if (!isActive) item.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

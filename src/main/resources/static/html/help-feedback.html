@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>意见反馈 - 非遗数字化文化传播平台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #8B0000; --primary-light: #B22222; --secondary: #DAA520;
+            --dark: #1a0a0a; --light: #FFF8DC; --bg: #f5f0e8;
+            --text: #333; --text-light: #666; --border: #e0d5c5;
+        }
+        body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: var(--bg); color: var(--text); line-height: 1.8; }
+        .top-bar { background: var(--dark); color: rgba(255,255,255,0.6); font-size: 12px; padding: 5px 20px; display: flex; justify-content: space-between; }
+        .top-bar a { color: rgba(255,255,255,0.6); text-decoration: none; margin-left: 15px; }
+        .header { background: linear-gradient(135deg, var(--dark) 0%, var(--primary) 50%, var(--primary-light) 100%); color: white; padding: 0; }
+        .header-content { padding: 25px 40px; display: flex; justify-content: space-between; align-items: center; }
+        .logo-area { display: flex; align-items: center; gap: 15px; }
+        .logo-icon { font-size: 40px; }
+        .logo-text h1 { font-size: 22px; letter-spacing: 3px; }
+        .logo-text p { font-size: 12px; opacity: 0.8; letter-spacing: 2px; }
+        .nav-menu { background: rgba(0,0,0,0.2); }
+        .nav-menu ul { list-style: none; display: flex; justify-content: center; padding: 0; }
+        .nav-menu a { display: block; padding: 12px 25px; color: white; text-decoration: none; font-size: 14px; transition: all 0.3s; }
+        .nav-menu a:hover { background: rgba(255,255,255,0.1); }
+        .container { max-width: 800px; margin: 0 auto; padding: 40px 20px; }
+        .page-title { text-align: center; margin-bottom: 40px; }
+        .page-title h2 { font-size: 28px; color: var(--primary); margin-bottom: 10px; }
+        .page-title p { color: var(--text-light); }
+        /* 反馈类型 */
+        .feedback-types { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 30px; }
+        .type-card {
+            background: white; border: 2px solid var(--border); border-radius: 10px; padding: 20px 10px;
+            text-align: center; cursor: pointer; transition: all 0.3s;
+        }
+        .type-card:hover { border-color: var(--primary); transform: translateY(-3px); }
+        .type-card.active { border-color: var(--primary); background: rgba(139,0,0,0.05); }
+        .type-card .icon { font-size: 32px; margin-bottom: 8px; }
+        .type-card h4 { font-size: 14px; color: var(--text); }
+        /* 反馈表单 */
+        .feedback-form { background: white; border-radius: 12px; padding: 35px; box-shadow: 0 3px 15px rgba(0,0,0,0.08); }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-size: 14px; color: var(--text); margin-bottom: 8px; font-weight: 500; }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%; padding: 12px 15px; border: 1px solid var(--border); border-radius: 8px;
+            font-size: 14px; font-family: inherit; transition: all 0.3s;
+        }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(139,0,0,0.1);
+        }
+        .form-group textarea { resize: vertical; min-height: 150px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .rating-group { display: flex; gap: 10px; align-items: center; }
+        .rating-group label { margin-bottom: 0; }
+        .star-rating { display: flex; gap: 5px; }
+        .star-rating span { font-size: 28px; cursor: pointer; color: #ddd; transition: all 0.2s; }
+        .star-rating span:hover, .star-rating span.active { color: var(--secondary); }
+        .btn-submit {
+            background: var(--primary); color: white; border: none; padding: 14px 50px;
+            border-radius: 8px; font-size: 16px; cursor: pointer; transition: all 0.3s;
+            display: block; margin: 30px auto 0;
+        }
+        .btn-submit:hover { background: var(--primary-light); transform: translateY(-2px); box-shadow: 0 5px 15px rgba(139,0,0,0.3); }
+        /* 底部 */
+        .footer { background: var(--dark); color: rgba(255,255,255,0.5); padding: 30px 20px; text-align: center; font-size: 13px; margin-top: 40px; }
+        .footer a { color: rgba(255,255,255,0.5); text-decoration: none; margin: 0 10px; }
+        .footer a:hover { color: var(--secondary); }
+        @media (max-width: 768px) {
+            .feedback-types { grid-template-columns: repeat(2, 1fr); }
+            .form-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <span>欢迎来到非遗数字化文化传播平台</span>
+        <div><a href="../portal.html">返回首页</a></div>
+    </div>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo-area">
+                <span class="logo-icon">🏮</span>
+                <div class="logo-text">
+                    <h1>非遗数字化文化传播平台</h1>
+                    <p>CHINA INTANGIBLE CULTURAL HERITAGE</p>
+                </div>
+            </div>
+        </div>
+        <nav class="nav-menu">
+            <ul>
+                <li><a href="../portal.html">首页</a></li>
+                <li><a href="help-guide.html">使用指南</a></li>
+                <li><a href="help-faq.html">常见问题</a></li>
+                <li><a href="help-contact.html">联系我们</a></li>
+                <li><a href="help-feedback.html" style="background:rgba(255,255,255,0.15);">意见反馈</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="page-title">
+            <h2>💬 意见反馈</h2>
+            <p>您的建议是我们进步的动力</p>
+        </div>
+
+        <div class="feedback-types">
+            <div class="type-card active" data-type="suggestion">
+                <div class="icon">💡</div>
+                <h4>功能建议</h4>
+            </div>
+            <div class="type-card" data-type="bug">
+                <div class="icon">🐛</div>
+                <h4>问题反馈</h4>
+            </div>
+            <div class="type-card" data-type="content">
+                <div class="icon">📝</div>
+                <h4>内容纠错</h4>
+            </div>
+            <div class="type-card" data-type="other">
+                <div class="icon">🌟</div>
+                <h4>其他</h4>
+            </div>
+        </div>
+
+        <div class="feedback-form">
+            <form id="feedbackForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>您的姓名 *</label>
+                        <input type="text" id="feedbackName" placeholder="请输入姓名" required>
+                    </div>
+                    <div class="form-group">
+                        <label>联系电话 *</label>
+                        <input type="tel" id="feedbackPhone" placeholder="请输入手机号" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>反馈标题 *</label>
+                    <input type="text" id="feedbackTitle" placeholder="请简要描述反馈主题" required>
+                </div>
+                <div class="form-group">
+                    <label>详细描述 *</label>
+                    <textarea id="feedbackContent" placeholder="请详细描述您的建议或遇到的问题，如果是问题反馈，请说明操作步骤和期望结果..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>整体满意度</label>
+                    <div class="rating-group">
+                        <div class="star-rating" id="starRating">
+                            <span data-value="1">★</span>
+                            <span data-value="2">★</span>
+                            <span data-value="3">★</span>
+                            <span data-value="4">★</span>
+                            <span data-value="5">★</span>
+                        </div>
+                        <span id="ratingText" style="color:var(--text-light);font-size:14px;">请点击评分</span>
+                    </div>
+                </div>
+                <button type="submit" class="btn-submit">提交反馈</button>
+            </form>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <a href="../portal.html">返回首页</a> |
+        <a href="help-guide.html">使用指南</a> |
+        <a href="help-faq.html">常见问题</a> |
+        <a href="help-contact.html">联系我们</a> |
+        <a href="help-feedback.html">意见反馈</a>
+        <p style="margin-top:10px;">© 2026 非遗数字化文化传播平台 版权所有</p>
+    </footer>
+
+    <script>
+        let selectedType = 'suggestion';
+        let selectedRating = 0;
+
+        // 反馈类型选择
+        document.querySelectorAll('.type-card').forEach(card => {
+            card.addEventListener('click', function() {
+                document.querySelectorAll('.type-card').forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+                selectedType = this.dataset.type;
+            });
+        });
+
+        // 星级评分
+        const stars = document.querySelectorAll('#starRating span');
+        const ratingText = document.getElementById('ratingText');
+        const ratingLabels = ['', '非常不满意', '不满意', '一般', '满意', '非常满意'];
+        
+        stars.forEach(star => {
+            star.addEventListener('click', function() {
+                const value = parseInt(this.dataset.value);
+                selectedRating = value;
+                stars.forEach((s, i) => {
+                    s.classList.toggle('active', i < value);
+                });
+                ratingText.textContent = ratingLabels[value];
+            });
+            star.addEventListener('mouseenter', function() {
+                const value = parseInt(this.dataset.value);
+                stars.forEach((s, i) => {
+                    s.style.color = i < value ? 'var(--secondary)' : '#ddd';
+                });
+            });
+        });
+        document.getElementById('starRating').addEventListener('mouseleave', function() {
+            stars.forEach((s, i) => {
+                s.style.color = i < selectedRating ? 'var(--secondary)' : '#ddd';
+            });
+        });
+
+        // 表单提交
+        document.getElementById('feedbackForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('feedbackName').value;
+            const phone = document.getElementById('feedbackPhone').value;
+            const title = document.getElementById('feedbackTitle').value;
+            const content = document.getElementById('feedbackContent').value;
+            
+            if (!name || !phone || !title || !content) {
+                alert('请填写所有必填项');
+                return;
+            }
+            
+            alert('感谢您的反馈！我们已收到您的' + 
+                  (selectedType === 'suggestion' ? '功能建议' : 
+                   selectedType === 'bug' ? '问题反馈' : 
+                   selectedType === 'content' ? '内容纠错' : '意见') + 
+                  '，将认真评估并尽快处理。');
+            this.reset();
+            selectedRating = 0;
+            stars.forEach(s => s.classList.remove('active'));
+            ratingText.textContent = '请点击评分';
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>非遗数字化文化传播平台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #8B0000; --primary-light: #B22222; --secondary: #DAA520;
+            --dark: #1a0a0a; --light: #FFF8DC; --bg: #f5f0e8;
+            --text: #333; --text-light: #666; --border: #e0d5c5;
+            --error: #e74c3c; --success: #27ae60;
+        }
+        body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: var(--bg); color: var(--text); }
+        /* 顶部导航 */
+        .top-bar { background: var(--dark); color: rgba(255,255,255,0.6); font-size: 12px; padding: 5px 20px; display: flex; justify-content: space-between; }
+        .top-bar a { color: rgba(255,255,255,0.6); text-decoration: none; margin-left: 15px; }
+        .top-bar a:hover { color: white; }
+        .header { background: linear-gradient(135deg, var(--dark) 0%, var(--primary) 50%, var(--primary-light) 100%); color: white; padding: 0; position: relative; }
+        .header-bg { position: absolute; top: 0; left: 0; right: 0; bottom: 0; overflow: hidden; pointer-events: none; }
+        .header-bg::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle cx="100" cy="100" r="80" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="2"/><path d="M100 20 L180 100 L100 180 L20 100 Z" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="1"/></svg>') repeat; background-size: 300px; animation: float 30s linear infinite; }
+        @keyframes float { from { transform: translateY(0); } to { transform: translateY(-300px); } }
+        .header-content { position: relative; z-index: 10; padding: 30px 40px; display: flex; justify-content: space-between; align-items: center; }
+        .logo-area { display: flex; align-items: center; gap: 15px; }
+        .logo-icon { font-size: 50px; }
+        .logo-text h1 { font-size: 28px; letter-spacing: 5px; font-weight: bold; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        .logo-text p { font-size: 13px; opacity: 0.8; letter-spacing: 3px; margin-top: 3px; }
+        .header-actions { display: flex; gap: 12px; align-items: center; position: relative; z-index: 20; }
+        .user-menu { position: relative; }
+        .user-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--secondary); color: var(--dark); display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: bold; font-size: 16px; border: 2px solid rgba(255,255,255,0.2); transition: all 0.3s; }
+        .user-avatar:hover { transform: scale(1.05); border-color: white; }
+        .user-dropdown { position: absolute; top: 50px; right: 0; background: white; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); min-width: 200px; display: none; z-index: 9999; border: 1px solid var(--border); }
+        .user-dropdown.show { display: block; }
+        .user-dropdown-item { padding: 12px 20px; color: #333 !important; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 10px; font-size: 14px; text-decoration: none; }
+        .user-dropdown-item:hover { background: #f9f4ea; color: var(--primary) !important; }
+        .user-dropdown-item.danger { color: #e74c3c !important; }
+        .user-dropdown-item.danger:hover { background: #fff5f5; }
+        .user-info { padding: 15px 20px; border-bottom: 1px solid #eee; background: #fcfaf5; border-radius: 10px 10px 0 0; }
+        .user-info .name { font-weight: 600; color: #333; font-size: 15px; }
+        .user-info .role { font-size: 12px; color: #888; margin-top: 4px; }
+        .btn { padding: 10px 25px; border: none; border-radius: 25px; font-size: 14px; cursor: pointer; transition: all 0.3s ease; text-decoration: none; display: inline-block; font-weight: 500; }
+        .btn-primary { background: var(--secondary); color: var(--dark); }
+        .btn-primary:hover { background: #FFD700; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(218,165,32,0.3); }
+        .btn-outline { background: transparent; color: white; border: 1px solid rgba(255,255,255,0.5); }
+        .btn-outline:hover { background: rgba(255,255,255,0.1); border-color: white; }
+        /* 导航菜单 */
+        .nav-menu { background: rgba(0,0,0,0.2); position: relative; z-index: 5; }
+        .nav-menu ul { list-style: none; display: flex; justify-content: center; padding: 0; }
+        .nav-menu li { position: relative; }
+        .nav-menu a { display: block; padding: 14px 25px; color: white; text-decoration: none; font-size: 15px; letter-spacing: 1px; transition: all 0.3s ease; }
+        .nav-menu a:hover, .nav-menu a.active { background: rgba(255,255,255,0.1); }
+        /* 轮播横幅 */
+        .hero-banner { position: relative; height: 450px; overflow: hidden; }
+        .banner-slide { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 1s ease; }
+        .banner-slide.active { opacity: 1; }
+        .banner-slide:nth-child(1) { background: linear-gradient(135deg, #1a0a0a 0%, #8B0000 100%); }
+        .banner-slide:nth-child(2) { background: linear-gradient(135deg, #0a1a0a 0%, #2E8B57 100%); }
+        .banner-slide:nth-child(3) { background: linear-gradient(135deg, #0a0a1a 0%, #4169E1 100%); }
+        .banner-text { text-align: center; color: white; z-index: 1; animation: fadeInUp 1s ease; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .banner-text h2 { font-size: 42px; letter-spacing: 8px; margin-bottom: 15px; text-shadow: 2px 2px 8px rgba(0,0,0,0.4); }
+        .banner-text p { font-size: 18px; opacity: 0.9; letter-spacing: 3px; }
+        /* 新闻滚动 */
+        .news-bar { background: white; border-bottom: 2px solid var(--border); padding: 12px 40px; display: flex; align-items: center; gap: 15px; }
+        .news-label { background: var(--primary); color: white; padding: 5px 15px; border-radius: 3px; font-size: 13px; white-space: nowrap; }
+        .news-scroll { flex: 1; overflow: hidden; height: 20px; }
+        .news-scroll a { display: block; color: var(--text); text-decoration: none; font-size: 14px; white-space: nowrap; animation: scrollNews 20s linear infinite; }
+        @keyframes scrollNews { 0% { transform: translateY(20px); } 100% { transform: translateY(-200px); } }
+        /* 内容区域 */
+        .container { max-width: 1200px; margin: 0 auto; padding: 30px 20px; }
+        .section { margin-bottom: 40px; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid var(--primary); padding-bottom: 10px; }
+        .section-header h3 { font-size: 20px; color: var(--primary); letter-spacing: 2px; position: relative; padding-left: 15px; }
+        .section-header h3::before { content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 4px; height: 20px; background: var(--secondary); }
+        .section-header a { font-size: 13px; color: var(--text-light); text-decoration: none; }
+        .section-header a:hover { color: var(--primary); }
+        /* 非遗分类导航 */
+        .category-nav { display: grid; grid-template-columns: repeat(8, 1fr); gap: 15px; margin-bottom: 30px; }
+        .category-item { background: white; border-radius: 10px; padding: 20px 10px; text-align: center; cursor: pointer; transition: all 0.3s ease; border: 1px solid var(--border); }
+        .category-item:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-color: var(--primary); }
+        .category-item .icon { font-size: 35px; margin-bottom: 8px; }
+        .category-item span { font-size: 13px; color: var(--text); font-weight: 500; }
+        /* 非遗项目卡片 */
+        .culture-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+        .culture-card { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 3px 15px rgba(0,0,0,0.08); transition: all 0.3s ease; cursor: pointer; }
+        .culture-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,0,0,0.15); }
+        .culture-cover { height: 150px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); display: flex; align-items: center; justify-content: center; font-size: 50px; color: white; }
+        .culture-info { padding: 15px; }
+        .culture-info h4 { font-size: 16px; margin-bottom: 8px; color: var(--text); }
+        .culture-info p { font-size: 13px; color: var(--text-light); line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .culture-meta { display: flex; justify-content: space-between; margin-top: 10px; font-size: 11px; color: #999; }
+        .favorite-btn { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; border-radius: 50%; background: rgba(0,0,0,0.5); color: white; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; transition: all 0.3s; border: none; }
+        .favorite-btn:hover { background: rgba(139,0,0,0.8); transform: scale(1.1); }
+        .favorite-btn.favorited { background: #8B0000; color: #FFD700; }
+        .culture-card { position: relative; }
+        /* 传承人展示 */
+        .inheritor-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .inheritor-card { background: white; border-radius: 10px; padding: 25px; display: flex; gap: 15px; box-shadow: 0 3px 15px rgba(0,0,0,0.08); transition: all 0.3s ease; }
+        .inheritor-card:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.12); }
+        .inheritor-avatar { width: 70px; height: 70px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-size: 30px; flex-shrink: 0; }
+        .inheritor-info h4 { font-size: 16px; margin-bottom: 5px; }
+        .inheritor-info .level { display: inline-block; padding: 2px 10px; background: var(--secondary); color: white; border-radius: 10px; font-size: 11px; margin-bottom: 5px; }
+        .inheritor-info p { font-size: 13px; color: var(--text-light); line-height: 1.5; }
+        /* 底部 */
+        .footer { background: var(--dark); color: rgba(255,255,255,0.5); padding: 40px 20px 20px; }
+        .footer-content { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; margin-bottom: 30px; }
+        .footer h4 { color: white; font-size: 16px; margin-bottom: 15px; letter-spacing: 2px; }
+        .footer p, .footer a { font-size: 13px; color: rgba(255,255,255,0.5); text-decoration: none; line-height: 2; display: block; }
+        .footer a:hover { color: var(--secondary); }
+        .footer-bottom { text-align: center; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 12px; }
+        @media (max-width: 768px) {
+            .header-content { flex-direction: column; text-align: center; gap: 15px; }
+            .category-nav { grid-template-columns: repeat(4, 1fr); }
+            .culture-grid { grid-template-columns: repeat(2, 1fr); }
+            .inheritor-grid { grid-template-columns: 1fr; }
+            .footer-content { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部工具栏 -->
+    <div class="top-bar">
+        <span>欢迎来到非遗数字化文化传播平台</span>
+        <div>
+            <a href="#" onclick="alert('设为首页功能开发中')">设为首页</a>
+            <a href="#" onclick="alert('加入收藏功能开发中')">加入收藏</a>
+        </div>
+    </div>
+
+    <!-- 头部 -->
+    <header class="header">
+        <div class="header-bg"></div>
+        <div class="header-content">
+            <div class="logo-area">
+                <span class="logo-icon">🏮</span>
+                <div class="logo-text">
+                    <h1>非遗数字化文化传播平台</h1>
+                    <p>CHINA INTANGIBLE CULTURAL HERITAGE</p>
+                </div>
+            </div>
+            <div class="header-actions" id="headerActions">
+                <!-- 登录态动态展示区域 -->
+            </div>
+        </div>
+        <nav class="nav-menu">
+            <ul>
+                    <li><a href="portal.html" class="active">首页</a></li>
+                <li><a href="#cultures">非遗项目</a></li>
+                <li><a href="#inheritors">传承人</a></li>
+                <li><a href="#videos">视频教学</a></li>
+                <li><a href="#materials">材料查询</a></li>
+                <li><a href="#news">非遗资讯</a></li>
+                <li><a href="#about">关于我们</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- 新闻滚动条 -->
+    <div class="news-bar">
+        <span class="news-label">最新资讯</span>
+        <div class="news-scroll">
+            <a href="#">📢 2026年非物质文化遗产传承人招募计划正式启动</a>
+            <a href="#">📢 国家级非遗项目"剪纸技艺"线上教学课程上线</a>
+            <a href="#">📢 关于开展非遗文化进校园活动的通知</a>
+        </div>
+    </div>
+
+    <!-- 轮播横幅 -->
+    <section class="hero-banner">
+        <div class="banner-slide active">
+            <div class="banner-text">
+                <h2>传承千年文化瑰宝</h2>
+                <p>让非物质文化遗产在数字时代焕发新生</p>
+            </div>
+        </div>
+        <div class="banner-slide">
+            <div class="banner-text">
+                <h2>与传承人面对面</h2>
+                <p>实时交流互动，零距离学习非遗技艺</p>
+            </div>
+        </div>
+        <div class="banner-slide">
+            <div class="banner-text">
+                <h2>守护文化根脉</h2>
+                <p>共建非遗数字化文化传播平台</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 分类导航 -->
+    <div class="container">
+        <div class="category-nav">
+            <div class="category-item" onclick="filterByType('民间艺术')"><div class="icon">🎨</div><span>民间艺术</span></div>
+            <div class="category-item" onclick="filterByType('传统戏剧')"><div class="icon">🎭</div><span>传统戏剧</span></div>
+            <div class="category-item" onclick="filterByType('传统技艺')"><div class="icon">🔨</div><span>传统技艺</span></div>
+            <div class="category-item" onclick="filterByType('传统医药')"><div class="icon">🌿</div><span>传统医药</span></div>
+            <div class="category-item" onclick="filterByType('民俗')"><div class="icon">🏮</div><span>民俗</span></div>
+            <div class="category-item" onclick="filterByType('传统音乐')"><div class="icon">🎵</div><span>传统音乐</span></div>
+            <div class="category-item" onclick="filterByType('传统舞蹈')"><div class="icon">💃</div><span>传统舞蹈</span></div>
+            <div class="category-item" onclick="filterByType('传统美术')"><div class="icon">🖌️</div><span>传统美术</span></div>
+        </div>
+
+        <!-- 非遗项目 -->
+        <section class="section" id="cultures">
+            <div class="section-header">
+                <h3>非遗项目</h3>
+                <a href="html/culture-list.html">查看更多 ›</a>
+            </div>
+            <div class="culture-grid" id="cultureGrid"></div>
+        </section>
+
+        <!-- 传承人 -->
+        <section class="section" id="inheritors">
+            <div class="section-header">
+                <h3>非遗传承人</h3>
+                <a href="html/inheritor-list.html">查看更多 ›</a>
+            </div>
+            <div class="culture-grid" id="inheritorGrid"></div>
+        </section>
+
+        <!-- 视频教学 -->
+        <section class="section" id="videos">
+            <div class="section-header">
+                <h3>视频教学</h3>
+                <a href="html/video-list.html">查看更多 ›</a>
+            </div>
+            <div class="culture-grid" id="videoGrid">
+                <div class="culture-card"><div class="culture-cover">🎥</div><div class="culture-info"><h4>视频教学</h4><p>点击查看非遗技艺视频教程</p></div></div>
+            </div>
+        </section>
+
+        <!-- 材料查询 -->
+        <section class="section" id="materials">
+            <div class="section-header">
+                <h3>材料查询</h3>
+                <a href="html/material-list.html">查看更多 ›</a>
+            </div>
+            <div class="culture-grid" id="materialGrid">
+                <div class="culture-card"><div class="culture-cover">📦</div><div class="culture-info"><h4>材料库</h4><p>查询非遗制作所需材料</p></div></div>
+            </div>
+        </section>
+
+        <!-- 非遗资讯 -->
+        <section class="section" id="news">
+            <div class="section-header">
+                <h3>非遗资讯</h3>
+                <a href="html/news-list.html">查看更多 ›</a>
+            </div>
+            <div class="culture-grid" id="newsGrid">
+                <div class="culture-card"><div class="culture-cover">📰</div><div class="culture-info"><h4>最新资讯</h4><p>非遗动态新闻资讯</p></div></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- 底部 -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div>
+                <h4>关于我们</h4>
+                <p>非遗数字化文化传播平台致力于非遗文化的数字化传承与传播，为传承人、学习者和研究者提供专业平台。</p>
+            </div>
+            <div>
+                <h4>快速链接</h4>
+                <a href="#">非遗项目</a>
+                <a href="#">传承人</a>
+                <a href="#">视频教学</a>
+                <a href="#">材料查询</a>
+            </div>
+            <div>
+                <h4>帮助中心</h4>
+                <a href="html/help-guide.html">使用指南</a>
+                <a href="html/help-faq.html">常见问题</a>
+                <a href="html/help-contact.html">联系我们</a>
+                <a href="html/help-feedback.html">意见反馈</a>
+            </div>
+            <div>
+                <h4>联系方式</h4>
+                <p>📧 contact@ichina.cn</p>
+                <p>📞 400-888-8888</p>
+                <p>📍 北京市东城区</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 非遗数字化文化传播平台 版权所有 | 非遗数字化文化传播平台</p>
+        </div>
+    </footer>
+
+    <script>
+        // 登录态管理逻辑
+        function checkLoginStatus() {
+            const token = sessionStorage.getItem('token');
+            const headerActions = document.getElementById('headerActions');
+
+            if (token) {
+                // 根据当前用户的 token 获取用户名（避免多账号串昵称）
+                let currentUsername = '用户';
+                let roleName = '普通用户';
+                let dashboardUrl = 'html/user-dashboard.html';
+                
+                try {
+                    const parts = token.split('.');
+                    // 使用支持UTF-8的Base64解码
+                    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+                    const jsonStr = decodeURIComponent(escape(atob(base64)));
+                    const payload = JSON.parse(jsonStr);
+                    currentUsername = payload.username || '用户';
+                    const role = payload.role;
+                    const adminType = payload.adminType;
+
+                    if (role === 3) {
+                        const effectiveAdminType = (adminType === 1 || adminType === null || adminType === undefined) ? 1 : adminType;
+                        roleName = effectiveAdminType === 1 ? '超级管理员' : '系统管理员';
+                        dashboardUrl = effectiveAdminType === 1 ? 'html/admin.html' : 'html/manager-dashboard.html';
+                    } else if (role === 2) {
+                        roleName = '传承人';
+                        dashboardUrl = 'html/inheritor-dashboard.html';
+                    }
+                } catch(e) { console.error('Token parse error:', e); }
+
+                const initial = currentUsername ? currentUsername.charAt(0).toUpperCase() : 'U';
+                
+                headerActions.innerHTML = `
+                    <div class="user-menu">
+                        <div class="user-avatar" id="userAvatar">${initial}</div>
+                        <div class="user-dropdown" id="userDropdown">
+                            <div class="user-info">
+                                <div class="name">${currentUsername}</div>
+                                <div class="role">${roleName}</div>
+                            </div>
+                            <div class="user-dropdown-item" onclick="window.location.href='${dashboardUrl}'">
+                                <span>👤</span> 个人中心
+                            </div>
+                            <div class="user-dropdown-item" onclick="window.location.href='html/chat.html'">
+                                <span>💬</span> 交流互动
+                            </div>
+                            <div class="user-dropdown-item" onclick="handleSwitchAccount()">
+                                <span>🔄</span> 切换账号
+                            </div>
+                            <div class="user-dropdown-item danger" onclick="handleLogout()">
+                                <span>🚪</span> 退出登录
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                // 绑定下拉菜单点击事件
+                const avatar = document.getElementById('userAvatar');
+                const dropdown = document.getElementById('userDropdown');
+                
+                avatar.onclick = (e) => {
+                    e.stopPropagation();
+                    dropdown.classList.toggle('show');
+                };
+
+                // 点击页面其他区域关闭菜单
+                document.addEventListener('click', (e) => {
+                    if (!e.target.closest('.user-menu')) {
+                        dropdown.classList.remove('show');
+                    }
+                });
+            } else {
+                // 未登录：展示登录/注册按钮
+                headerActions.innerHTML = `
+                    <a href="html/login.html" class="btn btn-outline">登录</a>
+                    <a href="html/register.html" class="btn btn-primary">注册</a>
+                `;
+            }
+        }
+
+        // 退出登录
+        function handleLogout() {
+            sessionStorage.removeItem('token');
+            sessionStorage.removeItem('currentUserId');
+            sessionStorage.removeItem('currentUsername');
+            window.location.href = 'html/login.html';
+        }
+
+        // 切换账号
+        function handleSwitchAccount() {
+            sessionStorage.removeItem('token');
+            sessionStorage.removeItem('currentUserId');
+            sessionStorage.removeItem('currentUsername');
+            window.location.href = 'html/login.html';
+        }
+
+        // --- 2. 轮播横幅 ---
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.banner-slide');
+        function initBanner() {
+            if (slides.length === 0) return;
+            setInterval(() => {
+                slides[currentSlide].classList.remove('active');
+                currentSlide = (currentSlide + 1) % slides.length;
+                slides[currentSlide].classList.add('active');
+            }, 5000);
+        }
+
+        // --- 3. 数据加载 ---
+        async function loadCultures() {
+            const grid = document.getElementById('cultureGrid');
+            try {
+                const res = await fetch('http://localhost:8081/api/culture/list');  // 移除不支持的 status 参数
+                const data = await res.json();
+                if (data.code === 1 && data.data) {
+                    const list = data.data.slice(0, 8);
+                    if (list.length === 0) {
+                        grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; padding: 40px; color: #999;">暂无公开项目</p>';
+                        return;
+                    }
+                    grid.innerHTML = list.map(item => `
+                        <div class="culture-card">
+                            <div class="culture-cover" onclick="location.href='html/culture-detail.html?id=${item.id}'">
+                                ${item.coverUrl ? `<img src="${item.coverUrl}" alt="${item.name}" style="width:100%;height:100%;object-fit:cover;" onerror="this.parentElement.innerHTML='🏮'">` : '🏮'}
+                            </div>
+                            <button class="favorite-btn" onclick="togglePortalFavorite(1, ${item.id}, this); event.stopPropagation();" title="收藏">☆</button>
+                            <div class="culture-info" onclick="location.href='html/culture-detail.html?id=${item.id}'">
+                                <h4>${item.name}</h4>
+                                <p>${item.intro || '暂无简介'}</p>
+                                <div class="culture-meta">
+                                    <span>${item.type || '非遗项目'}</span>
+                                    <span>👁️ ${item.viewCount || 0}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    console.error('API 返回错误:', data.msg);
+                    grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; padding: 40px; color: #e74c3c;">⚠️ 数据加载失败</p>';
+                }
+            } catch (e) { 
+                console.error('Load cultures error:', e); 
+                grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; padding: 40px; color: #e74c3c;">❌ 网络错误，请检查后端服务是否启动</p>';
+            }
+        }
+        
+        async function loadInheritors() {
+            const grid = document.getElementById('inheritorGrid');
+            try {
+                const res = await fetch('http://localhost:8081/api/inheritor/list');
+                const data = await res.json();
+                if (data.code === 1 && data.data) {
+                    const list = data.data.slice(0, 6);
+                    if (list.length === 0) {
+                        grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; padding: 40px; color: #999;">暂无传承人信息</p>';
+                        return;
+                    }
+                    grid.innerHTML = list.map(item => `
+                        <div class="inheritor-card" style="position:relative;">
+                            <button class="favorite-btn" onclick="togglePortalFavorite(2, ${item.id}, this); event.stopPropagation();" title="收藏">☆</button>
+                            <div class="inheritor-avatar" style="overflow:hidden;" onclick="location.href='html/inheritor-detail.html?id=${item.id}'">
+                                ${item.avatarUrl ? `<img src="${item.avatarUrl}" alt="${item.name}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none';this.parentElement.textContent='👤'">` : '👤'}
+                            </div>
+                            <div class="inheritor-info" onclick="location.href='html/inheritor-detail.html?id=${item.id}'">
+                                <h4>${item.name}</h4>
+                                <div class="level">${item.level || '国家'}级传承人</div>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    console.error('API 返回错误:', data.msg);
+                    grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; padding: 40px; color: #e74c3c;">⚠️ 数据加载失败</p>';
+                }
+            } catch (e) { 
+                console.error('Load inheritors error:', e); 
+                grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; padding: 40px; color: #e74c3c;">❌ 网络错误，请检查后端服务是否启动</p>';
+            }
+        }
+
+        function filterByType(type) {
+            window.location.href = `html/culture-list.html?type=${encodeURIComponent(type)}`;
+        }
+
+        // --- 加载视频教学 ---
+        async function loadVideos() {
+            const grid = document.getElementById('videoGrid');
+            if (!grid) return;
+
+            try {
+                const res = await fetch('http://localhost:8081/api/video/list');
+                const data = await res.json();
+
+                if (data.code === 1 && data.data && data.data.length > 0) {
+                    const list = data.data.slice(0, 4);
+                    grid.innerHTML = list.map(v => `
+                        <div class="culture-card">
+                            <div class="culture-cover" onclick="location.href='html/video-detail.html?id=${v.id}'">
+                                ${v.coverUrl ? `<img src="${v.coverUrl}" alt="${v.title}" style="width:100%;height:100%;object-fit:cover;" onerror="this.parentElement.innerHTML='🎬'">` : '🎬'}
+                            </div>
+                            <button class="favorite-btn" onclick="togglePortalFavorite(3, ${v.id}, this); event.stopPropagation();" title="收藏">☆</button>
+                            <div class="culture-info" onclick="location.href='html/video-detail.html?id=${v.id}'">
+                                <h4>${v.title || '视频教程'}</h4>
+                                <p>${v.description ? v.description.substring(0, 40) + '...' : '非遗技艺视频教学'}</p>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    // API 无数据时显示示例数据
+                    renderSampleVideos();
+                }
+            } catch(e) { 
+                console.error('Load videos error:', e);
+                renderSampleVideos();
+            }
+        }
+
+        function renderSampleVideos() {
+            const grid = document.getElementById('videoGrid');
+            if (!grid) return;
+            
+            const sampleVideos = [
+                { title: '剪纸基础入门教程', description: '从零开始学习剪纸艺术，掌握基本折纸和剪裁技巧' },
+                { title: '苏绣针法详解 - 平绣篇', description: '详细讲解苏绣平绣技法，适合初学者入门学习' },
+                { title: '京剧脸谱绘制技艺', description: '国家级传承人亲授京剧脸谱绘制全过程' },
+                { title: '古琴演奏基础指法', description: '学习古琴基本指法和经典曲目《流水》' }
+            ];
+            
+            grid.innerHTML = sampleVideos.map(v => `
+                <div class="culture-card" onclick="location.href='html/video-list.html'">
+                    <div class="culture-cover">🎬</div>
+                    <div class="culture-info">
+                        <h4>${v.title}</h4>
+                        <p>${v.description.substring(0, 38)}...</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- 加载材料查询 ---
+        async function loadMaterials() {
+            const grid = document.getElementById('materialGrid');
+            if (!grid) return;
+            
+            try {
+                const res = await fetch('http://localhost:8081/api/material/list');
+                const data = await res.json();
+
+                if (data.code === 1 && data.data && data.data.length > 0) {
+                    const list = data.data.slice(0, 4);
+                    grid.innerHTML = list.map(m => `
+                        <div class="culture-card">
+                            <div class="culture-cover" onclick="location.href='html/material-detail.html?id=${m.id}'">
+                                ${m.imageUrl ? `<img src="${m.imageUrl}" alt="${m.name}" style="width:100%;height:100%;object-fit:cover;" onerror="this.parentElement.innerHTML='🎨'">` : '🎨'}
+                            </div>
+                            <button class="favorite-btn" onclick="togglePortalFavorite(4, ${m.id}, this); event.stopPropagation();" title="收藏">☆</button>
+                            <div class="culture-info" onclick="location.href='html/material-detail.html?id=${m.id}'">
+                                <h4>${m.name || '材料名称'}</h4>
+                                <p>${m.usage || m.description || '非遗制作材料'}</p>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    renderSampleMaterials();
+                }
+            } catch(e) { 
+                console.error('Load materials error:', e);
+                renderSampleMaterials();
+            }
+        }
+
+        function renderSampleMaterials() {
+            const grid = document.getElementById('materialGrid');
+            if (!grid) return;
+            
+            const sampleMaterials = [
+                { name: '宣纸', usage: '剪纸、书法、国画创作的基础材料' },
+                { name: '蚕丝线', usage: '苏绣、湘绣等刺绣工艺的主要缝纫材料' },
+                { name: '铜胎', usage: '景泰蓝制作的金属胎体，决定器物的基本造型' },
+                { name: '老杉木', usage: '制作古琴琴身的主体木材' }
+            ];
+            
+            grid.innerHTML = sampleMaterials.map(m => `
+                <div class="culture-card" onclick="location.href='html/material-list.html'">
+                    <div class="culture-cover">🎨</div>
+                    <div class="culture-info">
+                        <h4>${m.name}</h4>
+                        <p>${m.usage.substring(0, 38)}...</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- 加载非遗资讯 ---
+        async function loadNews() {
+            const newsScroll = document.querySelector('.news-scroll a');
+            const grid = document.getElementById('newsGrid');
+            
+            try {
+                const res = await fetch('http://localhost:8081/api/news/latest?limit=5');
+                const data = await res.json();
+
+                if (data.code === 1 && data.data && data.data.length > 0) {
+                    // 更新滚动新闻条
+                    if (newsScroll && data.data[0]) {
+                        newsScroll.textContent = data.data[0].title || '';
+                        newsScroll.href = 'html/news-list.html';
+                    }
+
+                    // 更新资讯卡片区域
+                    if (grid) {
+                        grid.innerHTML = data.data.slice(0, 3).map(n => `
+                            <div class="culture-card" onclick="location.href='html/news-list.html'">
+                                <div class="culture-cover">${n.icon || '📰'}</div>
+                                <div class="culture-info">
+                                    <h4>${n.title || '新闻标题'}</h4>
+                                    <p>${n.content ? n.content.substring(0, 35) + '...' : '非遗动态资讯'}</p>
+                                </div>
+                            </div>
+                        `).join('');
+                    }
+                }
+            } catch(e) { console.error('Load news error:', e); }
+        }
+
+        // --- 收藏功能 ---
+        const FAVORITE_TYPES = { CULTURE: 1, INHERITOR: 2, VIDEO: 3, MATERIAL: 4 };
+        
+        function getCurrentUserId() {
+            const token = sessionStorage.getItem('token');
+            if (!token) return null;
+            try {
+                const parts = token.split('.');
+                const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+                // JWT中用户ID存储在subject中，对应payload中的sub字段
+                const userId = payload.sub || payload.userId || payload.id || null;
+                return userId ? parseInt(userId) : null;
+            } catch(e) {
+                return null;
+            }
+        }
+        
+        async function togglePortalFavorite(type, targetId, btn) {
+            const userId = getCurrentUserId();
+            if (!userId) {
+                alert('请先登录后再进行收藏操作');
+                window.location.href = 'html/login.html';
+                return;
+            }
+            
+            try {
+                const res = await fetch('http://localhost:8081/api/favorite/toggle', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + sessionStorage.getItem('token')
+                    },
+                    body: JSON.stringify({ userId, type, targetId })
+                });
+                
+                const data = await res.json();
+                if (data.code === 1) {
+                    btn.classList.toggle('favorited');
+                    btn.textContent = btn.classList.contains('favorited') ? '★' : '☆';
+                }
+                alert(data.msg || '操作成功');
+            } catch(e) {
+                console.error('Favorite error:', e);
+                alert('收藏操作失败');
+            }
+        }
+        
+        // --- 4. 初始化 ---
+        window.addEventListener('DOMContentLoaded', () => {
+            checkLoginStatus();
+            initBanner();
+            loadCultures();
+            loadInheritors();
+            loadVideos();      // 新增
+            loadMaterials();   // 新增
+            loadNews();        // 新增
+        });
+    </script>
+</body>
+</html>

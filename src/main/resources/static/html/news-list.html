@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>非遗资讯 - 非遗数字化传承平台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --primary: #8B4513; --secondary: #DAA520; --dark: #2C1810; --light: #FFF8DC; --text: #333; --text-light: #666; --border: #e0e0e0; --error: #e74c3c; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: var(--light); color: var(--text); }
+        .top-bar { background: var(--dark); color: rgba(255,255,255,0.7); padding: 8px 40px; display: flex; justify-content: space-between; font-size: 13px; }
+        .top-bar a { color: rgba(255,255,255,0.7); text-decoration: none; }
+        .top-bar a:hover { color: white; }
+        .header { background: linear-gradient(135deg, var(--dark) 0%, var(--primary) 100%); color: white; padding: 25px 40px; display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { font-size: 24px; letter-spacing: 2px; }
+        .header-actions { display: flex; gap: 12px; align-items: center; }
+        .btn { padding: 10px 22px; border: none; border-radius: 25px; cursor: pointer; font-size: 14px; font-weight: 500; text-decoration: none; display: inline-block; transition: all 0.3s; }
+        .btn-primary { background: var(--secondary); color: var(--dark); }
+        .btn-primary:hover { background: #FFD700; transform: translateY(-2px); }
+        .btn-outline { background: transparent; color: white; border: 1px solid rgba(255,255,255,0.5); }
+        .btn-outline:hover { background: rgba(255,255,255,0.1); }
+        .user-menu { position: relative; }
+        .user-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--secondary); color: var(--dark); display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: bold; font-size: 16px; border: 2px solid rgba(255,255,255,0.2); transition: all 0.3s; }
+        .user-avatar:hover { transform: scale(1.05); border-color: white; }
+        .user-dropdown { position: absolute; top: 50px; right: 0; background: white; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); min-width: 180px; display: none; z-index: 100; border: 1px solid var(--border); overflow: hidden; }
+        .user-dropdown.show { display: block; }
+        .user-dropdown-item { padding: 12px 20px; color: #333 !important; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 10px; font-size: 14px; text-decoration: none; }
+        .user-dropdown-item:hover { background: var(--light); color: var(--primary) !important; }
+        .user-dropdown-item.danger { color: #e74c3c !important; }
+        .user-info { padding: 15px 20px; border-bottom: 1px solid #eee; background: #fcfaf5; }
+        .user-info .name { font-weight: 600; color: #333; font-size: 15px; }
+        .user-info .role { font-size: 12px; color: #888; margin-top: 4px; }
+        .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+        .list { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+        .item { padding: 24px 28px; border-bottom: 1px solid var(--border); cursor: pointer; transition: all 0.3s ease; display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+        .item:last-child { border-bottom: none; }
+        .item:hover { background: linear-gradient(to right, var(--light), transparent); transform: translateX(5px); }
+        .item-content { flex: 1; }
+        .item h4 { font-size: 18px; margin-bottom: 10px; color: var(--text); line-height: 1.4; }
+        .item p { color: var(--text-light); font-size: 14px; line-height: 1.7; }
+        .item .time { color: #999; font-size: 13px; margin-top: 12px; display: flex; align-items: center; gap: 6px; }
+        .item-icon { font-size: 32px; flex-shrink: 0; opacity: 0.7; }
+        @media (max-width: 768px) {
+            .item { flex-direction: column; }
+            .header { flex-direction: column; text-align: center; gap: 15px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar"><span>欢迎来到非遗数字化文化传播平台</span><div><a href="../portal.html">返回首页</a></div></div>
+    <header class="header">
+        <h1>📰 非遗资讯</h1>
+        <div class="header-actions" id="headerActions">
+            <a href="login.html" class="btn btn-outline">登录</a>
+            <a href="register.html" class="btn btn-primary">注册</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="list" id="newsList">
+            <div class="item">
+                <div class="item-content">
+                    <h4>🎉 2026年国家级非遗传承人研修班开课</h4>
+                    <p>为进一步提高非遗传承人的技艺水平，文化和旅游部特举办2026年度国家级非遗传承人研修研习培训计划。本次培训将邀请多位国家级传承人进行现场授课，涵盖剪纸、刺绣、陶瓷、戏曲等多个领域。课程设置理论与实践相结合，旨在培养新时代复合型非遗人才。</p>
+                    <div class="time">📅 2026-04-10</div>
+                </div>
+                <div class="item-icon">🎓</div>
+            </div>
+            <div class="item">
+                <div class="item-content">
+                    <h4>🏆 第五届"非遗杯"创新设计大赛启动</h4>
+                    <p>由中国非物质文化遗产保护协会主办的第五届"非遗杯"创新设计大赛正式启动！本届大赛以"传统与现代的对话"为主题，鼓励年轻设计师将传统非遗元素与现代设计理念深度融合。大赛设置金奖3名（奖金10万元/名）、银奖5名（奖金5万元/名）、铜奖10名（奖金2万元/名），总奖金池达80万元。参赛作品需体现非遗技艺的创新性应用，截止日期为2026年8月31日。</p>
+                    <div class="time">📅 2026-04-05</div>
+                </div>
+                <div class="item-icon">🏅</div>
+            </div>
+            <div class="item">
+                <div class="item-content">
+                    <h4>🎭 昆曲《牡丹亭》青春版全国巡演开启</h4>
+                    <p>由著名昆曲表演艺术家张继青弟子领衔主演的青春版《牡丹亭》将于4月起在全国20个城市巡回演出。该剧在保留原著精髓的基础上，融入现代舞台技术，通过全息投影、沉浸式音效等手段，让年轻观众更直观地感受昆曲艺术的魅力。首站演出定于4月15日在国家大剧院举行。</p>
+                    <div class="time">📅 2026-04-01</div>
+                </div>
+                <div class="item-icon">🎭</div>
+            </div>
+            <div class="item">
+                <div class="item-content">
+                    <h4>📢 国务院公布新一批国家级非遗代表性项目名录</h4>
+                    <p>经国务院批准，文化和旅游部正式公布第六批国家级非物质文化遗产代表性项目名录。本批次新增项目共计137项，扩展项目共计109项。新增项目涵盖民间文学、传统音乐、传统舞蹈、传统戏剧、曲艺、传统体育游艺与杂技、传统美术、传统技艺、传统医药、民俗等十大门类。其中，"中医药炮制技艺""古琴艺术""中国传统制茶技艺及其相关习俗"等备受关注的项目成功入选。</p>
+                    <div class="time">📅 2026-03-28</div>
+                </div>
+                <div class="item-icon">🏛️</div>
+            </div>
+            <div class="item">
+                <div class="item-content">
+                    <h4>🌐 非遗数字化传承平台2.0版本正式发布</h4>
+                    <p>中国非物质文化遗产数字化传承平台完成重大升级，2.0版本今日正式上线运行！新版平台在原有视频教学、在线学习功能基础上，全新推出：AI智能推荐学习路径、VR虚拟体验工坊、大师直播互动课堂、非遗地图导航等创新功能。平台已收录超过1000项非遗项目资料、5000+小时教学视频、200位传承人档案，注册用户突破50万人。</p>
+                    <div class="time">📅 2026-03-20</div>
+                </div>
+                <div class="item-icon">💻</div>
+            </div>
+            <div class="item">
+                <div class="item-content">
+                    <h4>✂️ 剪纸艺术亮相巴黎时装周</h4>
+                    <p>中国剪纸艺术家李秀英受邀参加2026春夏巴黎时装周，其创作的"四季流转"系列剪纸作品被国际知名品牌设计师融入服装设计中。该系列作品以二十四节气为主题，运用阴阳剪、镂空剪、折叠剪等多种技法，将东方美学与时尚潮流完美结合，引发国际时尚界广泛关注。这是中国传统剪纸艺术首次大规模登上世界顶级时装舞台。</p>
+                    <div class="time">📅 2026-03-15</div>
+                </div>
+                <div class="item-icon">👗</div>
+            </div>
+            <div class="item">
+                <div class="item-content">
+                    <h4>🍵 中国茶文化申遗成功一周年纪念活动在京举办</h4>
+                    <p>值此"中国传统制茶技艺及其相关习俗"列入联合国教科文组织人类非物质文化遗产代表作名录一周年之际，中国茶叶学会联合多家机构在北京举办大型纪念活动。活动包括：茶道表演、制茶技艺展示、茶文化论坛、茶产品展销等板块。来自全国各地的茶艺师、制茶匠人齐聚一堂，共同庆祝这一里程碑时刻。</p>
+                    <div class="time">📅 2026-03-10</div>
+                </div>
+                <div class="item-icon">🍵</div>
+            </div>
+            <div class="item">
+                <div class="item-content">
+                    <h4>🎨 苏绣大师姚建萍作品拍出天价</h4>
+                    <p>在近日举行的春季艺术品拍卖会上，苏绣国大师姚建萍耗时三年创作的巨幅双面绣作品《千里江山图》以人民币1280万元成交，刷新了中国刺绣作品的拍卖纪录。该作品长3.6米、宽1.8米，采用近200种色线、数十种针法，将北宋王希孟的名画以刺绣形式完美呈现，被誉为"针尖上的千里江山"。</p>
+                    <div class="time">📅 2026-03-05</div>
+                </div>
+                <div class="item-icon">💰</div>
+            </div>
+            <div class="item">
+                <div class="item-content">
+                    <h4>🥋 太极拳入选联合国教科文组织非遗名录五周年庆典</h4>
+                    <p>太极拳于2020年12月成功列入联合国教科文组织人类非物质文化遗产代表作名录，今年迎来申遗成功五周年。河南陈家沟太极拳发源地举办盛大庆典活动，全球数万名太极拳爱好者通过线上线下方式参与。活动包括：千人太极展演、太极文化论坛、名家讲座、推手比赛等环节。联合国教科文组织代表专程到场致辞，高度评价太极拳对促进人类健康与文明互鉴的重要价值。</p>
+                    <div class="time">📅 2026-02-28</div>
+                </div>
+                <div class="item-icon">🥋</div>
+            </div>
+            <div class="item">
+                <div class="item-content">
+                    <h4>🏺 景泰蓝技艺助力冬奥奖牌设计</h4>
+                    <p>北京冬奥会组委会宣布，2026年米兰-科尔蒂纳丹佩佐冬季奥运会中国代表团奖牌绶带挂扣将采用景泰蓝工艺制作。该设计由景泰蓝国家级传承人钟连盛领衔团队打造，融合了奥运五环元素与中国传统云纹图案，以"冰蓝色"珐琅釉为主色调，象征冰雪运动的纯净与激情。这将是景泰蓝工艺首次应用于奥林匹克运动会官方物品。</p>
+                    <div class="time">📅 2026-02-20</div>
+                </div>
+                <div class="item-icon">🏅</div>
+            </div>
+            <div class="item">
+                <div class="item-content">
+                    <h4>🎵 古琴艺术进校园计划覆盖全国百所高校</h4>
+                    <p>教育部联合中国民族管弦乐学会古琴专业委员会启动"古琴艺术进校园"专项计划。该计划将在全国100所高等院校设立古琴选修课程或社团，配备专业师资和教学设备。首批试点高校包括北京大学、清华大学、复旦大学等知名学府。计划目标是在五年内培养10万名大学生古琴爱好者，让这一有着3000多年历史的古老艺术在青年群体中焕发新生。</p>
+                    <div class="time">📅 2026-02-15</div>
+                </div>
+                <div class="item-icon">🎵</div>
+            </div>
+            <div class="item">
+                <div class="item-content">
+                    <h4>🐉 春节非遗庙会吸引超百万游客</h4>
+                    <p>2026年春节期间，全国各地举办的非遗主题庙会活动累计接待游客超过1200万人次。其中，北京地坛庙会、南京夫子庙灯会、广州迎春花市等传统品牌活动人气最旺。庙会现场汇集了剪纸、糖人、面塑、皮影戏、舞龙舞狮等数百项非遗展示和体验项目，让市民在欢度佳节的同时感受传统文化的独特魅力。据统计，非遗文创产品销售额较去年同期增长45%。</p>
+                    <div class="time">📅 2026-02-10</div>
+                </div>
+                <div class="item-icon">🐲</div>
+            </div>
+            <div class="item">
+                <div class="item-content">
+                    <h4>🌿 中医针灸疗法获WHO认可推广至85个国家</h4>
+                    <p>世界卫生组织（WHO）最新发布的《传统医学战略2026-2035》报告指出，针灸作为中医药的重要组成部分，目前已在85个国家和地区得到立法认可或广泛应用。报告特别肯定了中国在针灸标准化建设方面的贡献，包括制定11项针灸国际标准、培训海外针灸医师超过20万人次等成就。中国国家中医药管理局表示将继续推动针灸国际化进程，计划未来十年在全球建立500家中医针灸中心。</p>
+                    <div class="time">📅 2026-02-05</div>
+                </div>
+                <div class="item-icon">⚕️</div>
+            </div>
+            <div class="item">
+                <div class="item-content">
+                    <h4>📚 《中国非遗百科全书》数字版上线</h4>
+                    <p>历时八年编纂、总计30卷册、约3000万字的《中国非物质文化遗产百科全书》数字版今日正式上线发布。该书是目前国内最全面、最权威的非遗工具书，涵盖了所有已公布的国家级非遗项目详细介绍、传承人访谈录、田野调查报告、学术研究论文等内容。数字版支持全文检索、多媒体嵌入、知识图谱关联等功能，免费向公众开放访问。</p>
+                    <div class="time">📅 2026-01-28</div>
+                </div>
+                <div class="item-icon">📖</div>
+            </div>
+            <div class="item">
+                <div class="item-content">
+                    <h4>🎬 非遗题材纪录片斩获国际电影节大奖</h4>
+                    <p>由央视纪录频道摄制的八集纪录片《匠心》在第49届国际电视节上荣获"最佳人文类纪录片"金狮奖。该片历时三年拍摄，走访全国26个省份，记录了56位非遗传承人的创作历程和生活故事。评委会评价称："影片以细腻的镜头语言和真挚的情感表达，生动展现了中华优秀传统文化的生命力与创造力，是向世界讲述中国故事的成功范例。"</p>
+                    <div class="time">📅 2026-01-20</div>
+                </div>
+                <div class="item-icon">🎬</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function checkLoginStatus() {
+            const token = sessionStorage.getItem('token');
+            const headerActions = document.getElementById('headerActions');
+
+            if (token) {
+                try {
+                    const parts = token.split('.');
+                    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+                    const jsonStr = decodeURIComponent(escape(atob(base64)));
+                    const payload = JSON.parse(jsonStr);
+                    const username = payload.username || '用户';
+                    const roleNames = { 1: '普通用户', 2: '非遗传承人', 3: '管理员' };
+                    const roleName = roleNames[payload.role] || '用户';
+                    const initial = username.charAt(0).toUpperCase();
+
+                    headerActions.innerHTML = `
+                        <div class="user-menu">
+                            <div class="user-avatar" onclick="toggleUserMenu()">${initial}</div>
+                            <div class="user-dropdown" id="userDropdown">
+                                <div class="user-info">
+                                    <div class="name">${username}</div>
+                                    <div class="role">${roleName}</div>
+                                </div>
+                                <div class="user-dropdown-item" onclick="goToDashboard()">👤 个人中心</div>
+                                <div class="user-dropdown-item" onclick="goToChat()">💬 聊天消息</div>
+                                <div class="user-dropdown-item danger" onclick="handleLogout()">🚪 退出登录</div>
+                            </div>
+                        </div>
+                    `;
+                } catch(e) {}
+            }
+        }
+
+        function toggleUserMenu() {
+            document.getElementById('userDropdown')?.classList.toggle('show');
+        }
+
+        function goToDashboard() {
+            const token = sessionStorage.getItem('token');
+            if (!token) { window.location.href = 'login.html'; return; }
+            try {
+                const parts = token.split('.');
+                const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+                const jsonStr = decodeURIComponent(escape(atob(base64)));
+                const payload = JSON.parse(jsonStr);
+                if (payload.role === 3) {
+                    const effectiveAdminType = (payload.adminType === 1 || payload.adminType == null) ? 1 : payload.adminType;
+                    window.location.href = effectiveAdminType === 1 ? 'admin.html' : 'manager-dashboard.html';
+                } else if (payload.role === 2) window.location.href = 'inheritor-dashboard.html';
+                else window.location.href = 'user-dashboard.html';
+            } catch(e) { window.location.href = 'login.html'; }
+        }
+
+        function goToChat() { window.location.href = 'chat.html'; }
+
+        function goToDetail(newsId) {
+            window.location.href = `news-detail.html?id=${newsId}`;
+        }
+
+        function handleLogout() {
+            sessionStorage.removeItem('token');
+            sessionStorage.removeItem('currentUserId');
+            sessionStorage.removeItem('currentUsername');
+            window.location.reload();
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.user-menu')) document.getElementById('userDropdown')?.classList.remove('show');
+        });
+
+        // 初始化
+        window.addEventListener('DOMContentLoaded', () => {
+            checkLoginStatus();
+            loadNews();
+        });
+
+        async function loadNews() {
+            const newsList = document.getElementById('newsList');
+            
+            try {
+                const res = await fetch('http://localhost:8081/api/news/list');
+                const data = await res.json();
+
+                if (data.code === 1 && data.data && data.data.length > 0) {
+                    renderNews(data.data);
+                } else {
+                    // API 无数据时保持静态展示（已有HTML内容）
+                    console.log('使用静态新闻数据');
+                }
+            } catch(err) {
+                console.error('Load news error:', err);
+            }
+        }
+
+        function renderNews(newsArray) {
+            const newsList = document.getElementById('newsList');
+            newsList.innerHTML = newsArray.map(news => `
+                <div class="item" onclick="goToDetail(${news.id || 0})">
+                    <div class="item-content">
+                        <h4>${news.title || '新闻标题'}</h4>
+                        <p>${news.content || '暂无内容'}</p>
+                        <div class="time">📅 ${news.date || ''}</div>
+                    </div>
+                    <div class="item-icon">${news.icon || '📰'}</div>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>

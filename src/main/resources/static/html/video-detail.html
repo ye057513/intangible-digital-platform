@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>视频详情 - 非遗数字化传承平台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --primary: #8B4513; --primary-light: #A0522D; --secondary: #DAA520; --dark: #2C1810; --light: #FFF8DC; --gray: #F5F5DC; --text: #333; --text-light: #666; --border: #e0e0e0; }
+        body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: var(--light); color: var(--text); }
+        .top-bar { background: var(--dark); color: rgba(255,255,255,0.7); padding: 8px 40px; display: flex; justify-content: space-between; font-size: 13px; }
+        .top-bar a { color: rgba(255,255,255,0.7); text-decoration: none; }
+        .top-bar a:hover { color: white; }
+        .header { background: linear-gradient(135deg, var(--dark) 0%, var(--primary) 100%); padding: 25px 40px; display: flex; justify-content: space-between; align-items: center; color: white; }
+        .header h2 { font-size: 24px; letter-spacing: 2px; }
+        .header-actions { display: flex; gap: 12px; align-items: center; }
+        .btn { padding: 10px 22px; border: none; border-radius: 25px; cursor: pointer; font-size: 14px; font-weight: 500; text-decoration: none; display: inline-block; transition: all 0.3s; }
+        .btn-primary { background: var(--secondary); color: var(--dark); }
+        .btn-primary:hover { background: #FFD700; transform: translateY(-2px); }
+        .btn-outline { background: transparent; color: white; border: 1px solid rgba(255,255,255,0.5); }
+        .btn-outline:hover { background: rgba(255,255,255,0.1); }
+        .container { max-width: 900px; margin: 30px auto; padding: 0 20px; }
+        .video-detail { background: white; border-radius: 12px; padding: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); border-left: 4px solid var(--primary); }
+        .video-header { margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+        .video-container { position: relative; width: 100%; background: #000; border-radius: 8px; overflow: hidden; margin-bottom: 20px; }
+        .video-container::before { content: ''; display: block; padding-top: 56.25%; }
+        .video-container video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+        .video-container img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+        .video-container .play-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .video-container .play-overlay .play-btn { width: 80px; height: 80px; background: rgba(255,255,255,0.9); border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: all 0.3s; }
+        .video-container .play-overlay:hover .play-btn { transform: scale(1.1); }
+        .video-container .play-overlay .play-btn::before { content: '▶'; color: #8B4513; font-size: 30px; margin-left: 5px; }
+        .video-placeholder { width: 100%; height: 400px; background: linear-gradient(135deg, #e94560, #ff6b6b); display: flex; align-items: center; justify-content: center; font-size: 80px; color: white; margin-bottom: 20px; border-radius: 8px; }
+        .video-info h3 { font-size: 24px; color: var(--text); margin-bottom: 15px; }
+        .video-meta { display: flex; flex-wrap: wrap; gap: 20px; font-size: 14px; color: var(--text-light); margin-bottom: 20px; }
+        .video-meta span { display: flex; align-items: center; gap: 8px; }
+        .video-content { margin-top: 20px; }
+        .video-content p { font-size: 16px; line-height: 1.8; color: var(--text); margin-bottom: 20px; }
+        .empty-state { text-align: center; padding: 80px 20px; color: #999; }
+        .empty-state .icon { font-size: 70px; margin-bottom: 20px; }
+        .empty-state p { font-size: 16px; }
+        /* 评论区样式 - 抖音风格 */
+        .comments-section { margin-top: 30px; }
+        .comments-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .comments-header h3 { font-size: 18px; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+        .comments-count { background: var(--secondary); color: var(--dark); padding: 4px 12px; border-radius: 12px; font-size: 13px; font-weight: 600; }
+        .comment-input-box { background: #fafafa; border-radius: 10px; padding: 15px; margin-bottom: 20px; }
+        .comment-input-box textarea { width: 100%; height: 80px; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 14px; resize: none; font-family: inherit; transition: border-color 0.3s; }
+        .comment-input-box textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(139,69,19,0.1); }
+        .comment-input-box .submit-row { display: flex; justify-content: flex-end; margin-top: 10px; }
+        .comment-list { display: flex; flex-direction: column; gap: 0; }
+        .comment-item { padding: 16px 0; border-bottom: 1px solid #f0f0f0; transition: background 0.2s; }
+        .comment-item:last-child { border-bottom: none; }
+        .comment-item:hover { background: rgba(139,69,19,0.02); }
+        .comment-header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+        .comment-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: bold; flex-shrink: 0; overflow: hidden; }
+        .comment-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .comment-author-info { flex: 1; }
+        .comment-author { font-weight: 600; color: var(--text); font-size: 14px; }
+        .comment-time { font-size: 12px; color: #999; }
+        .comment-content { font-size: 14px; line-height: 1.7; color: var(--text); margin-bottom: 10px; padding-left: 48px; }
+        .comment-actions { display: flex; gap: 20px; font-size: 13px; padding-left: 48px; }
+        .comment-action { display: flex; align-items: center; gap: 4px; cursor: pointer; color: #999; transition: all 0.2s; user-select: none; padding: 4px 8px; border-radius: 12px; }
+        .comment-action:hover { background: #f5f5f5; }
+        .comment-action .like-icon { font-size: 16px; transition: transform 0.3s; display: inline-block; }
+        .comment-action.liked { color: #fe2c55; }
+        .comment-action.liked .like-icon { transform: scale(1.2); }
+        .comment-action .like-icon.liked-anim { animation: likeAnim 0.4s ease; }
+        @keyframes likeAnim { 0% { transform: scale(1); } 50% { transform: scale(1.4); } 100% { transform: scale(1.2); } }
+        /* 回复区域 */
+        .reply-preview { padding-left: 48px; margin-top: 8px; }
+        .reply-preview-item { background: #f7f7f7; border-radius: 8px; padding: 10px 12px; margin-bottom: 6px; font-size: 13px; line-height: 1.6; }
+        .reply-preview-item .reply-author { font-weight: 600; color: var(--primary); margin-right: 6px; }
+        .reply-preview-item .reply-content { color: var(--text); }
+        .reply-preview-item .reply-time { font-size: 11px; color: #bbb; margin-left: 8px; }
+        .reply-toggle { padding-left: 48px; margin-top: 6px; }
+        .reply-toggle-btn { font-size: 13px; color: var(--primary); cursor: pointer; padding: 4px 0; transition: color 0.2s; background: none; border: none; font-family: inherit; }
+        .reply-toggle-btn:hover { color: var(--primary-light); }
+        .reply-all-list { padding-left: 48px; margin-top: 6px; display: none; }
+        .reply-all-list.show { display: block; }
+        .reply-all-item { background: #f7f7f7; border-radius: 8px; padding: 10px 12px; margin-bottom: 6px; font-size: 13px; line-height: 1.6; }
+        .reply-all-item .reply-author { font-weight: 600; color: var(--primary); margin-right: 6px; }
+        .reply-all-item .reply-content { color: var(--text); }
+        .reply-all-item .reply-time { font-size: 11px; color: #bbb; margin-left: 8px; }
+        .reply-input-area { padding-left: 48px; margin-top: 10px; display: none; }
+        .reply-input-area.show { display: flex; gap: 10px; align-items: center; }
+        .reply-input-area input { flex: 1; padding: 10px 16px; border: 1px solid var(--border); border-radius: 24px; font-size: 13px; transition: border-color 0.3s; font-family: inherit; }
+        .reply-input-area input:focus { outline: none; border-color: var(--primary); }
+        .reply-input-area button { padding: 8px 20px; background: var(--primary); color: white; border: none; border-radius: 24px; font-size: 13px; cursor: pointer; transition: background 0.3s; white-space: nowrap; }
+        .reply-input-area button:hover { background: var(--primary-light); }
+        .login-prompt { background: #fff3cd; border: 1px solid #ffeeba; border-radius: 8px; padding: 12px 15px; text-align: center; color: #856404; font-size: 14px; }
+        .login-prompt a { color: var(--primary); text-decoration: underline; }
+        .user-menu { position: relative; }
+        .user-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--secondary); color: var(--dark); display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: bold; font-size: 16px; border: 2px solid rgba(255,255,255,0.2); transition: all 0.3s; }
+        .user-avatar:hover { transform: scale(1.05); border-color: white; }
+        .user-dropdown { position: absolute; top: 50px; right: 0; background: white; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); min-width: 180px; display: none; z-index: 100; border: 1px solid var(--border); overflow: hidden; }
+        .user-dropdown.show { display: block; }
+        .user-dropdown-item { padding: 12px 20px; color: #333 !important; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 10px; font-size: 14px; text-decoration: none; }
+        .user-dropdown-item:hover { background: var(--light); color: var(--primary) !important; }
+        .user-dropdown-item.danger { color: #e74c3c !important; }
+        .user-info { padding: 15px 20px; border-bottom: 1px solid #eee; background: #fcfaf5; }
+        .user-info .name { font-weight: 600; color: #333; font-size: 15px; }
+        .user-info .role { font-size: 12px; color: #888; margin-top: 4px; }
+        @media (max-width: 768px) {
+            .video-cover { height: 250px; }
+            .video-header h3 { font-size: 20px; }
+            .video-meta { flex-direction: column; align-items: flex-start; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <span>欢迎来到非遗数字化文化传播平台</span>
+        <div><a href="video-list.html">返回列表</a></div>
+    </div>
+    <header class="header">
+        <h2>🎥 视频详情</h2>
+        <div class="header-actions" id="headerActions">
+            <a href="login.html" class="btn btn-outline">登录</a>
+            <a href="register.html" class="btn btn-primary">注册</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="video-detail" id="videoDetail">
+            <!-- 视频内容 -->
+        </div>
+        
+        <!-- 评论区 -->
+        <div class="video-detail" style="margin-top:20px;">
+            <div class="comments-header">
+                <h3>💬 评论 <span class="comments-count" id="commentCount">0</span></h3>
+            </div>
+            <div class="comment-input-box" id="commentInputBox" style="display:none;">
+                <textarea id="commentContent" placeholder="分享您对这个视频的看法..."></textarea>
+                <div class="submit-row">
+                    <button class="btn btn-primary" onclick="submitComment()">发表评论</button>
+                </div>
+            </div>
+            <div class="login-prompt" id="loginPrompt">
+                请<a href="login.html">登录</a>后发表评论
+            </div>
+            <div class="comment-list" id="commentList">
+                <div class="empty-state"><div class="icon">💬</div><p>暂无评论，快来发表第一条评论吧</p></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = 'http://localhost:8081/api';
+        const token = sessionStorage.getItem('token');
+
+        function checkLoginStatus() {
+            const token = sessionStorage.getItem('token');
+            const headerActions = document.getElementById('headerActions');
+
+            if (token) {
+                try {
+                    const parts = token.split('.');
+                    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+                    const jsonStr = decodeURIComponent(escape(atob(base64)));
+                    const payload = JSON.parse(jsonStr);
+                    const username = payload.username || '用户';
+                    const roleNames = { 1: '普通用户', 2: '非遗传承人', 3: '管理员' };
+                    const roleName = roleNames[payload.role] || '用户';
+                    const initial = username.charAt(0).toUpperCase();
+
+                    headerActions.innerHTML = `
+                        <div class="user-menu">
+                            <div class="user-avatar" onclick="toggleUserMenu()">${initial}</div>
+                            <div class="user-dropdown" id="userDropdown">
+                                <div class="user-info">
+                                    <div class="name">${username}</div>
+                                    <div class="role">${roleName}</div>
+                                </div>
+                                <div class="user-dropdown-item" onclick="goToDashboard()">👤 个人中心</div>
+                                <div class="user-dropdown-item danger" onclick="handleLogout()">🚪 退出登录</div>
+                            </div>
+                        </div>
+                    `;
+                } catch(e) {}
+            }
+        }
+
+        function toggleUserMenu() {
+            const dropdown = document.getElementById('userDropdown');
+            if (dropdown) dropdown.classList.toggle('show');
+        }
+
+        function goToDashboard() {
+            const token = sessionStorage.getItem('token');
+            if (!token) { window.location.href = 'login.html'; return; }
+            try {
+                const parts = token.split('.');
+                const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+                const jsonStr = decodeURIComponent(escape(atob(base64)));
+                const payload = JSON.parse(jsonStr);
+                if (payload.role === 3) {
+                    const effectiveAdminType = (payload.adminType === 1 || payload.adminType == null) ? 1 : payload.adminType;
+                    window.location.href = effectiveAdminType === 1 ? 'admin.html' : 'manager-dashboard.html';
+                } else if (payload.role === 2) {
+                    window.location.href = 'inheritor-dashboard.html';
+                } else {
+                    window.location.href = 'user-dashboard.html';
+                }
+            } catch(e) { window.location.href = 'login.html'; }
+        }
+
+        function handleLogout() {
+            sessionStorage.removeItem('token');
+            sessionStorage.removeItem('currentUserId');
+            sessionStorage.removeItem('currentUsername');
+            window.location.reload();
+        }
+
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.user-menu')) {
+                document.getElementById('userDropdown')?.classList.remove('show');
+            }
+        });
+
+        function playVideo(container) {
+            const video = container.querySelector('video');
+            const img = container.querySelector('img');
+            const overlay = container.querySelector('.play-overlay');
+            if (video) {
+                console.log('Playing video:', video.src);
+                video.style.display = 'block';
+                if (img) img.style.display = 'none';
+                if (overlay) overlay.style.display = 'none';
+                video.play().then(() => {
+                    console.log('Video playing successfully');
+                }).catch(e => {
+                    console.error('Play error:', e);
+                    alert('视频播放失败，请检查视频文件是否正确');
+                });
+            }
+        }
+
+        async function loadVideoDetail() {
+            const detail = document.getElementById('videoDetail');
+            detail.innerHTML = '<div class="empty-state"><div class="icon">⏳</div><p>加载中...</p></div>';
+
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                const videoId = urlParams.get('id');
+
+                if (!videoId) {
+                    detail.innerHTML = '<div class="empty-state"><div class="icon">❌</div><p>视频ID不存在</p></div>';
+                    return;
+                }
+
+                // 并行获取视频详情和非遗项目列表
+                const [videoRes, cultureRes] = await Promise.all([
+                    fetch(`${API}/video/${videoId}`),
+                    fetch(`${API}/culture/list`)
+                ]);
+                
+                const videoData = await videoRes.json();
+                const cultureData = await cultureRes.json();
+
+                if (videoData.code === 1 && videoData.data) {
+                    const item = videoData.data;
+                    
+                    // 构建 cultureId -> name 的映射
+                    let cultureMap = {};
+                    if (cultureData.code === 1 && cultureData.data) {
+                        cultureData.data.forEach(c => { cultureMap[c.id] = c.name; });
+                    }
+                    
+                    const cultureName = cultureMap[item.cultureId] || '非遗教学';
+
+                    detail.innerHTML = `
+                        <div class="video-header">
+                            ${item.videoUrl ? `
+                            <div class="video-container" onclick="playVideo(this)">
+                                <img src="${item.coverUrl || ''}" alt="${item.title}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';this.parentElement.classList.add('no-cover');">
+                                <div class="play-overlay">
+                                    <div class="play-btn"></div>
+                                </div>
+                                <video controls style="display:none;" poster="${item.coverUrl || ''}">
+                                    <source src="${item.videoUrl}" type="video/mp4">
+                                    <source src="${item.videoUrl}" type="video/webm">
+                                    您的浏览器不支持视频播放
+                                </video>
+                            </div>` : (item.coverUrl ? `<div class="video-container"><img src="${item.coverUrl}" alt="${item.title}" onerror="this.style.display='none';this.parentElement.innerHTML='<div class=\\'video-placeholder\\'>🎬</div>'"></div>` : `<div class="video-placeholder">🎬</div>`)}
+                            <div class="video-info">
+                                <h3>${item.title || '未命名视频'}</h3>
+                                <div class="video-meta">
+                                    <span>🎯 ${cultureName}</span>
+                                    <span>👁️ ${item.viewCount || 0} 次观看</span>
+                                    ${item.duration ? `<span>⏱️ ${item.duration} 分钟</span>` : ''}
+                                    ${item.uploadTime ? `<span>📅 ${item.uploadTime}</span>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="video-content">
+                            <p>${item.description || '暂无描述'}</p>
+                        </div>
+                    `;
+                } else {
+                    detail.innerHTML = '<div class="empty-state"><div class="icon">❌</div><p>加载失败</p></div>';
+                }
+            } catch (err) {
+                console.error('Load video detail error:', err);
+                detail.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div><p>网络错误，请稍后重试</p></div>';
+            }
+        }
+
+        // --- 评论功能（抖音风格）---
+        async function loadComments() {
+            const videoId = new URLSearchParams(window.location.search).get('id');
+            if (!videoId) return;
+            try {
+                const res = await fetch(`${API}/comment/list?targetType=video&targetId=${videoId}`, {
+                    headers: token ? { 'Authorization': 'Bearer ' + token } : {}
+                });
+                const data = await res.json();
+                const comments = data.data || [];
+                document.getElementById('commentCount').textContent = comments.length;
+                
+                if (comments.length > 0) {
+                    document.getElementById('commentList').innerHTML = comments.map(c => renderCommentItem(c)).join('');
+                } else {
+                    document.getElementById('commentList').innerHTML = '<div class="empty-state"><div class="icon">💬</div><p>暂无评论，快来发表第一条评论吧</p></div>';
+                }
+            } catch(e) { console.error('Load comments error:', e); }
+        }
+
+        function renderCommentItem(c) {
+            const replies = c.replies || [];
+            const replyCount = c.replyCount || 0;
+            const isLiked = c.isLiked || false;
+            const avatarHtml = c.avatar ? `<img src="${c.avatar}" alt="${c.username}" onerror="this.parentElement.textContent='${c.username ? c.username.charAt(0).toUpperCase() : 'U'}'">` : (c.username ? c.username.charAt(0).toUpperCase() : 'U');
+            
+            let replyHtml = '';
+            if (replyCount > 0) {
+                const firstReply = replies[0];
+                replyHtml += `<div class="reply-preview">
+                    <div class="reply-preview-item">
+                        <span class="reply-author">${firstReply.username || '匿名用户'}</span>
+                        <span class="reply-content">${firstReply.content}</span>
+                        <span class="reply-time">${formatTime(firstReply.createTime)}</span>
+                    </div>`;
+                if (replyCount > 1) {
+                    replyHtml += `<div class="reply-toggle">
+                        <button class="reply-toggle-btn" onclick="toggleAllReplies(${c.id}, this)">展开全部 ${replyCount} 条回复 ▼</button>
+                    </div>`;
+                    replyHtml += `<div class="reply-all-list" id="allReplies-${c.id}">`;
+                    for (let i = 1; i < replies.length; i++) {
+                        const r = replies[i];
+                        replyHtml += `<div class="reply-all-item">
+                            <span class="reply-author">${r.username || '匿名用户'}</span>
+                            <span class="reply-content">${r.content}</span>
+                            <span class="reply-time">${formatTime(r.createTime)}</span>
+                        </div>`;
+                    }
+                    replyHtml += `</div>`;
+                }
+                replyHtml += `</div>`;
+            }
+            
+            return `
+                <div class="comment-item" id="comment-${c.id}">
+                    <div class="comment-header">
+                        <div class="comment-avatar">${avatarHtml}</div>
+                        <div class="comment-author-info">
+                            <div class="comment-author">${c.username || '匿名用户'}</div>
+                            <div class="comment-time">${formatTime(c.createTime)}</div>
+                        </div>
+                    </div>
+                    <div class="comment-content">${c.content}</div>
+                    <div class="comment-actions">
+                        <div class="comment-action ${isLiked ? 'liked' : ''}" id="likeBtn-${c.id}" onclick="toggleLike(${c.id})">
+                            <span class="like-icon">${isLiked ? '❤️' : '🤍'}</span>
+                            <span class="like-text" id="likeCount-${c.id}">${c.likes || 0}</span>
+                        </div>
+                        <div class="comment-action" onclick="toggleReplyInput(${c.id})">
+                            <span>💬</span>
+                            <span>回复</span>
+                        </div>
+                    </div>
+                    ${replyHtml}
+                    <div class="reply-input-area" id="replyInput-${c.id}">
+                        <input type="text" id="replyContent-${c.id}" placeholder="回复 ${c.username || '匿名用户'}..." onkeydown="if(event.key==='Enter')submitReply(${c.id})">
+                        <button onclick="submitReply(${c.id})">发送</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleAllReplies(commentId, btn) {
+            const allReplies = document.getElementById(`allReplies-${commentId}`);
+            if (!allReplies) return;
+            if (allReplies.classList.contains('show')) {
+                allReplies.classList.remove('show');
+                btn.textContent = btn.textContent.replace('收起', '展开').replace('▲', '▼');
+            } else {
+                allReplies.classList.add('show');
+                btn.textContent = btn.textContent.replace('展开', '收起').replace('▼', '▲');
+            }
+        }
+
+        function toggleReplyInput(commentId) {
+            const input = document.getElementById(`replyInput-${commentId}`);
+            if (input) {
+                input.classList.toggle('show');
+                if (input.classList.contains('show')) input.querySelector('input').focus();
+            }
+        }
+
+        async function toggleLike(commentId) {
+            if (!token) { alert('请先登录'); window.location.href = 'login.html'; return; }
+            
+            const btn = document.getElementById(`likeBtn-${commentId}`);
+            const countEl = document.getElementById(`likeCount-${commentId}`);
+            const iconEl = btn.querySelector('.like-icon');
+            
+            // 先进行本地UI更新（即时反馈）
+            const isCurrentlyLiked = btn.classList.contains('liked');
+            if (!isCurrentlyLiked) {
+                btn.classList.add('liked');
+                iconEl.textContent = '❤️';
+                iconEl.classList.add('liked-anim');
+                setTimeout(() => iconEl.classList.remove('liked-anim'), 400);
+                countEl.textContent = parseInt(countEl.textContent) + 1;
+            } else {
+                btn.classList.remove('liked');
+                iconEl.textContent = '🤍';
+                countEl.textContent = Math.max(0, parseInt(countEl.textContent) - 1);
+            }
+            
+            try {
+                const res = await fetch(`${API}/comment/like/${commentId}`, {
+                    method: 'POST',
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const data = await res.json();
+                if (data.code === 1) {
+                    const result = data.data;
+                    // 同步后端返回的真实数据
+                    countEl.textContent = result.likes;
+                    if (result.liked) {
+                        btn.classList.add('liked');
+                        iconEl.textContent = '❤️';
+                    } else {
+                        btn.classList.remove('liked');
+                        iconEl.textContent = '🤍';
+                    }
+                } else {
+                    // 如果后端失败，回滚UI
+                    alert(data.msg || '操作失败');
+                    if (!isCurrentlyLiked) {
+                        btn.classList.remove('liked');
+                        iconEl.textContent = '🤍';
+                        countEl.textContent = parseInt(countEl.textContent) - 1;
+                    } else {
+                        btn.classList.add('liked');
+                        iconEl.textContent = '❤️';
+                        countEl.textContent = parseInt(countEl.textContent) + 1;
+                    }
+                }
+            } catch(e) { 
+                console.error('Like error:', e);
+                alert('网络错误，请稍后重试');
+                // 回滚UI
+                if (!isCurrentlyLiked) {
+                    btn.classList.remove('liked');
+                    iconEl.textContent = '🤍';
+                    countEl.textContent = parseInt(countEl.textContent) - 1;
+                } else {
+                    btn.classList.add('liked');
+                    iconEl.textContent = '❤️';
+                    countEl.textContent = parseInt(countEl.textContent) + 1;
+                }
+            }
+        }
+
+        async function submitComment() {
+            const videoId = new URLSearchParams(window.location.search).get('id');
+            const content = document.getElementById('commentContent').value.trim();
+            if (!token) { alert('请先登录'); window.location.href = 'login.html'; return; }
+            if (!content) { alert('请输入评论内容'); return; }
+            try {
+                const res = await fetch(`${API}/comment/add`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                    body: JSON.stringify({ targetType: 'video', targetId: videoId, content: content })
+                });
+                const data = await res.json();
+                if (data.code === 1) {
+                    document.getElementById('commentContent').value = '';
+                    loadComments();
+                } else { alert(data.msg || '发表失败'); }
+            } catch(e) { console.error('Submit comment error:', e); alert('发表失败，请稍后重试'); }
+        }
+
+        async function submitReply(parentId) {
+            const videoId = new URLSearchParams(window.location.search).get('id');
+            const content = document.getElementById(`replyContent-${parentId}`).value.trim();
+            if (!content) { alert('请输入回复内容'); return; }
+            try {
+                const res = await fetch(`${API}/comment/add`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                    body: JSON.stringify({ targetType: 'video', targetId: videoId, content: content, parentId: parentId })
+                });
+                const data = await res.json();
+                if (data.code === 1) {
+                    document.getElementById(`replyContent-${parentId}`).value = '';
+                    loadComments();
+                } else { alert(data.msg || '回复失败'); }
+            } catch(e) { console.error('Submit reply error:', e); alert('回复失败，请稍后重试'); }
+        }
+
+        function formatTime(dateStr) {
+            if (!dateStr) return '';
+            const date = new Date(dateStr);
+            const now = new Date();
+            const diff = now - date;
+            if (diff < 60000) return '刚刚';
+            if (diff < 3600000) return Math.floor(diff / 60000) + '分钟前';
+            if (diff < 86400000) return Math.floor(diff / 3600000) + '小时前';
+            return date.toLocaleDateString('zh-CN');
+        }
+
+        function initCommentInput() {
+            if (token) {
+                document.getElementById('commentInputBox').style.display = 'block';
+                document.getElementById('loginPrompt').style.display = 'none';
+            }
+        }
+
+        // 初始化
+        window.addEventListener('DOMContentLoaded', () => {
+            checkLoginStatus();
+            initCommentInput();
+            loadVideoDetail();
+            setTimeout(() => loadComments(), 500);
+        });
+    </script>
+</body>
+</html>

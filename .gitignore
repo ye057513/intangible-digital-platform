@@ -1,0 +1,55 @@
+HELP.md
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+node_modules
+
+### 运行时上传数据/大文件 ###
+upload/
+.uploads/
+
+### IDE 缓存 ###
+.qoder/
+
+### 截图/个人文档/大图 ###
+screenshots/
+周进展报告.docx
+项目界面功能展示.png
+
+### 压缩包 ###
+*.zip
+
+### 根目录文档处理中间脚本 ###
+/*.py
+
+### 依赖锁文件残留 ###
+package-lock.json

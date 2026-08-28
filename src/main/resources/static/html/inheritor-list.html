@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>非遗传承人列表</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --primary: #8B4513; --primary-light: #A0522D; --secondary: #DAA520; --dark: #2C1810; --light: #FFF8DC; --gray: #F5F5DC; --text: #333; --text-light: #666; --border: #e0e0e0; }
+        body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: var(--light); color: var(--text); }
+        .top-bar { background: var(--dark); color: rgba(255,255,255,0.7); padding: 8px 40px; display: flex; justify-content: space-between; font-size: 13px; }
+        .top-bar a { color: rgba(255,255,255,0.7); text-decoration: none; }
+        .top-bar a:hover { color: white; }
+        .header { background: linear-gradient(135deg, var(--dark) 0%, var(--primary) 100%); padding: 25px 40px; display: flex; justify-content: space-between; align-items: center; color: white; }
+        .header h2 { font-size: 24px; letter-spacing: 2px; }
+        .header-actions { display: flex; gap: 12px; align-items: center; }
+        .btn { padding: 10px 22px; border: none; border-radius: 25px; cursor: pointer; font-size: 14px; font-weight: 500; text-decoration: none; display: inline-block; transition: all 0.3s; }
+        .btn-primary { background: var(--secondary); color: var(--dark); }
+        .btn-primary:hover { background: #FFD700; transform: translateY(-2px); }
+        .btn-outline { background: transparent; color: white; border: 1px solid rgba(255,255,255,0.5); }
+        .btn-outline:hover { background: rgba(255,255,255,0.1); }
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        .inheritor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 25px; }
+        .inheritor-card { background: white; border-radius: 12px; padding: 25px; display: flex; gap: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); transition: all 0.3s ease; cursor: pointer; border-left: 4px solid var(--primary); }
+        .inheritor-card:hover { transform: translateY(-5px) translateX(3px); box-shadow: 0 12px 30px rgba(139,69,19,0.18); border-left-color: var(--secondary); }
+        .inheritor-avatar { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; display: flex; align-items: center; justify-content: center; font-size: 32px; flex-shrink: 0; box-shadow: 0 4px 12px rgba(139,69,19,0.2); }
+        .inheritor-info { flex: 1; min-width: 0; }
+        .inheritor-info h4 { font-size: 19px; color: var(--text); margin-bottom: 6px; }
+        .inheritor-info .level { display: inline-block; padding: 4px 12px; background: linear-gradient(135deg, var(--secondary), #FFD700); color: var(--dark); border-radius: 15px; font-size: 12px; font-weight: 600; margin-bottom: 10px; }
+        .inheritor-info p { font-size: 14px; color: var(--text-light); line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+        .inheritor-meta { display: flex; gap: 15px; margin-top: 12px; font-size: 13px; color: #999; }
+        .inheritor-meta span { display: flex; align-items: center; gap: 4px; }
+        .empty-state { text-align: center; padding: 80px 20px; color: #999; }
+        .empty-state .icon { font-size: 70px; margin-bottom: 20px; }
+        .empty-state p { font-size: 16px; }
+        .user-menu { position: relative; }
+        .user-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--secondary); color: var(--dark); display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: bold; font-size: 16px; border: 2px solid rgba(255,255,255,0.2); transition: all 0.3s; }
+        .user-avatar:hover { transform: scale(1.05); border-color: white; }
+        .user-dropdown { position: absolute; top: 50px; right: 0; background: white; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); min-width: 180px; display: none; z-index: 100; border: 1px solid var(--border); overflow: hidden; }
+        .user-dropdown.show { display: block; }
+        .user-dropdown-item { padding: 12px 20px; color: #333 !important; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 10px; font-size: 14px; text-decoration: none; }
+        .user-dropdown-item:hover { background: var(--light); color: var(--primary) !important; }
+        .user-dropdown-item.danger { color: #e74c3c !important; }
+        .user-info { padding: 15px 20px; border-bottom: 1px solid #eee; background: #fcfaf5; }
+        .user-info .name { font-weight: 600; color: #333; font-size: 15px; }
+        .user-info .role { font-size: 12px; color: #888; margin-top: 4px; }
+        @media (max-width: 768px) {
+            .inheritor-grid { grid-template-columns: 1fr; }
+            .header { flex-direction: column; text-align: center; gap: 15px; }
+            .inheritor-card { flex-direction: column; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <span>欢迎来到非遗数字化文化传播平台</span>
+        <div><a href="../portal.html">返回首页</a></div>
+    </div>
+    <header class="header">
+        <h2>👨‍🎨 非遗传承人列表</h2>
+        <div class="header-actions" id="headerActions">
+            <a href="login.html" class="btn btn-outline">登录</a>
+            <a href="register.html" class="btn btn-primary">注册</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="inheritor-grid" id="inheritorGrid"></div>
+    </div>
+
+    <script>
+        const API = 'http://localhost:8081/api';
+
+        function checkLoginStatus() {
+            const token = sessionStorage.getItem('token');
+            const headerActions = document.getElementById('headerActions');
+
+            if (token) {
+                try {
+                    const parts = token.split('.');
+                    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+                    const jsonStr = decodeURIComponent(escape(atob(base64)));
+                    const payload = JSON.parse(jsonStr);
+                    const username = payload.username || '用户';
+                    const roleNames = { 1: '普通用户', 2: '非遗传承人', 3: '管理员' };
+                    const roleName = roleNames[payload.role] || '用户';
+                    const initial = username.charAt(0).toUpperCase();
+
+                    headerActions.innerHTML = `
+                        <div class="user-menu">
+                            <div class="user-avatar" onclick="toggleUserMenu()">${initial}</div>
+                            <div class="user-dropdown" id="userDropdown">
+                                <div class="user-info">
+                                    <div class="name">${username}</div>
+                                    <div class="role">${roleName}</div>
+                                </div>
+                                <div class="user-dropdown-item" onclick="goToDashboard()">👤 个人中心</div>
+                                <div class="user-dropdown-item danger" onclick="handleLogout()">🚪 退出登录</div>
+                            </div>
+                        </div>
+                    `;
+                } catch(e) {}
+            }
+        }
+
+        function toggleUserMenu() {
+            const dropdown = document.getElementById('userDropdown');
+            if (dropdown) dropdown.classList.toggle('show');
+        }
+
+        function goToDashboard() {
+            const token = sessionStorage.getItem('token');
+            if (!token) { window.location.href = 'login.html'; return; }
+            try {
+                const parts = token.split('.');
+                const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+                const jsonStr = decodeURIComponent(escape(atob(base64)));
+                const payload = JSON.parse(jsonStr);
+                if (payload.role === 3) {
+                    const effectiveAdminType = (payload.adminType === 1 || payload.adminType == null) ? 1 : payload.adminType;
+                    window.location.href = effectiveAdminType === 1 ? 'admin.html' : 'manager-dashboard.html';
+                } else if (payload.role === 2) {
+                    window.location.href = 'inheritor-dashboard.html';
+                } else {
+                    window.location.href = 'user-dashboard.html';
+                }
+            } catch(e) { window.location.href = 'login.html'; }
+        }
+
+        function handleLogout() {
+            sessionStorage.removeItem('token');
+            sessionStorage.removeItem('currentUserId');
+            sessionStorage.removeItem('currentUsername');
+            window.location.reload();
+        }
+
+        function goToDetail(inheritorId) {
+            window.location.href = `inheritor-detail.html?id=${inheritorId}`;
+        }
+
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.user-menu')) {
+                document.getElementById('userDropdown')?.classList.remove('show');
+            }
+        });
+
+        async function loadInheritors() {
+            const grid = document.getElementById('inheritorGrid');
+            grid.innerHTML = '<div class="empty-state"><div class="icon">⏳</div><p>加载中...</p></div>';
+
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                const cultureId = urlParams.get('cultureId');
+                
+                let url = `${API}/inheritor/list`;
+                if (cultureId) url += `/${cultureId}`;
+
+                const res = await fetch(url);
+                const data = await res.json();
+
+                if (data.code === 1 && data.data) {
+                    const list = data.data;
+
+                    if (list.length === 0) {
+                        grid.innerHTML = '<div class="empty-state"><div class="icon">👨‍🎨</div><p>暂无传承人信息</p></div>';
+                        return;
+                    }
+
+                    grid.innerHTML = list.map(item => `
+                        <div class="inheritor-card" onclick="goToDetail(${item.id})">
+                            <div class="inheritor-avatar">
+                                ${item.avatarUrl ? `<img src="${item.avatarUrl}" alt="${item.name}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" onerror="this.style.display='none';this.parentElement.textContent='👤'">` : '👤'}
+                            </div>
+                            <div class="inheritor-info">
+                                <h4>${item.name || '未命名'}</h4>
+                                ${item.level ? `<span class="level">${item.level}级传承人</span>` : ''}
+                                <p>${item.intro || '这位传承人很神秘，暂无详细介绍...'}</p>
+                                <div class="inheritor-meta">
+                                    ${item.phone ? `<span>📞 ${item.phone}</span>` : ''}
+                                    ${item.skill ? `<span>🎯 擅长：${item.skill}</span>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    grid.innerHTML = '<div class="empty-state"><div class="icon">❌</div><p>加载失败</p></div>';
+                }
+            } catch (err) {
+                console.error('Load inheritors error:', err);
+                grid.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div><p>网络错误，请稍后重试</p></div>';
+            }
+        }
+
+        // 初始化
+        window.addEventListener('DOMContentLoaded', () => {
+            checkLoginStatus();
+            loadInheritors();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>协作交流 - 非遗数字化文化传播平台</title>
+    <style>
+        :root {
+            --primary: #8B4513; --primary-light: #A0522D; --secondary: #DAA520;
+            --dark: #2C1810; --light: #FFF8DC; --bg: #fdfaf5;
+            --text: #333; --text-light: #666; --border: #e8dfd0;
+            --error: #e74c3c; --success: #27ae60;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: var(--bg); height: 100vh; display: flex; flex-direction: column; color: var(--text); }
+        
+        .user-menu { position: relative; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--secondary); color: var(--dark); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; }
+        .user-dropdown { position: absolute; top: 45px; right: 0; background: white; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.15); min-width: 140px; display: none; z-index: 1000; border: 1px solid var(--border); }
+        .user-dropdown.show { display: block; }
+        .user-dropdown-item { padding: 10px 15px; color: #333; cursor: pointer; font-size: 13px; transition: background 0.2s; }
+        .user-dropdown-item:hover { background: #f5f5f5; }
+        .user-dropdown-item.danger { color: var(--error); }
+
+        .header { background: linear-gradient(135deg, var(--dark), var(--primary)); color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.2); z-index: 100; }
+        .header h2 { font-size: 20px; letter-spacing: 1px; }
+        
+        .chat-container { display: flex; flex: 1; overflow: hidden; max-width: 1400px; margin: 20px auto; width: 95%; background: white; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); border: 1px solid var(--border); }
+        
+        /* 房间列表 */
+        .room-list { width: 320px; background: #faf7f2; border-right: 1px solid var(--border); display: flex; flex-direction: column; }
+        .room-list-header { padding: 25px 20px; border-bottom: 1px solid var(--border); font-weight: bold; color: var(--primary); display: flex; justify-content: space-between; align-items: center; font-size: 18px; }
+        .room-count { background: var(--primary); color: white; padding: 2px 8px; border-radius: 10px; font-size: 12px; margin-left: 5px; }
+        
+        .room-list-items { flex: 1; overflow-y: auto; padding: 10px; }
+        .room-item { padding: 18px 15px; border-radius: 12px; margin-bottom: 8px; cursor: pointer; transition: all 0.3s ease; border: 1px solid transparent; }
+        .room-item:hover { background: white; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
+        .room-item.active { background: white; border-color: var(--secondary); box-shadow: 0 4px 15px rgba(139,69,19,0.1); }
+        .room-item h4 { font-size: 15px; margin-bottom: 6px; color: var(--dark); }
+        .room-item p { font-size: 12px; color: #888; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+        .room-item .room-code { display: inline-block; font-size: 11px; color: var(--primary); background: rgba(139,69,19,0.1); padding: 2px 8px; border-radius: 10px; margin-top: 5px; }
+        .tab-btn { padding: 6px 14px; border: none; background: transparent; border-radius: 15px; font-size: 13px; cursor: pointer; transition: all 0.2s; color: #666; }
+        .tab-btn:hover { background: rgba(139,69,19,0.1); }
+        .tab-btn.active { background: var(--primary); color: white; }
+        
+        /* 聊天区域 */
+        .chat-area { flex: 1; display: flex; flex-direction: column; background: white; position: relative; }
+        .chat-header { padding: 20px 25px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: white; }
+        .chat-header h3 { color: var(--primary); font-size: 18px; }
+        
+        .messages { flex: 1; padding: 25px; overflow-y: auto; background: #fdfbf7; display: flex; flex-direction: column; gap: 20px; }
+        
+        /* 消息气泡美化 - 微信群聊风格 */
+        .message { 
+            display: flex; 
+            padding: 12px 16px; 
+            margin-bottom: 4px; 
+            animation: messageSlide 0.3s ease; 
+        }
+        @keyframes messageSlide { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .message.received { justify-content: flex-start; }
+        .message.sent { justify-content: flex-end; }
+
+        /* 头像样式 */
+        .avatar-wrapper {
+            width: 42px;
+            height: 42px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+            color: white;
+            flex-shrink: 0;
+            margin-right: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+        .message.sent .avatar-wrapper {
+            margin-right: 0;
+            margin-left: 10px;
+            order: 2;
+        }
+
+        /* 消息内容区域 */
+        .message-body {
+            max-width: 65%;
+            display: flex;
+            flex-direction: column;
+        }
+        .message.sent .message-body {
+            align-items: flex-end;
+        }
+
+        /* 发送者信息行 */
+        .sender-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+            font-size: 13px;
+        }
+        .message.sent .sender-row {
+            flex-direction: row-reverse;
+        }
+
+        .sender-nickname {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .role-tag {
+            padding: 1px 6px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 500;
+        }
+        .tag-admin { background: linear-gradient(135deg, #f093fb, #f5576c); color: white; }
+        .tag-inheritor { background: linear-gradient(135deg, #4facfe, #00f2fe); color: white; }
+        .tag-user { background: #e8e8e8; color: #888; }
+
+        .msg-time {
+            color: #b2b2b2;
+            font-size: 11px;
+            margin-left: auto;
+        }
+
+        /* 消息气泡 */
+        .msg-bubble {
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 15px;
+            line-height: 1.5;
+            position: relative;
+            word-break: break-word;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        .message.received .msg-bubble {
+            background: white;
+            color: #333;
+            border: 1px solid #e5e5e5;
+            border-top-left-radius: 2px;
+        }
+        .message.sent .msg-bubble {
+            background: #95ec69;
+            color: #333;
+            border-top-right-radius: 2px;
+            border: none;
+        }
+        
+        /* 输入框区域 */
+        .input-area { padding: 20px 30px; border-top: 1px solid var(--border); background: white; display: flex; gap: 15px; align-items: center; }
+        .input-wrapper { flex: 1; position: relative; }
+        .input-area input { width: 100%; padding: 14px 20px; border: 2px solid #f0e6d6; border-radius: 30px; outline: none; font-size: 14px; transition: all 0.3s; background: #faf8f5; }
+        .input-area input:focus { border-color: var(--secondary); background: white; box-shadow: 0 0 0 4px rgba(218,165,32,0.1); }
+        
+        .btn-send { background: var(--primary); color: white; border: none; padding: 12px 28px; border-radius: 30px; cursor: pointer; font-weight: bold; transition: all 0.3s; letter-spacing: 1px; }
+        .btn-send:hover { background: var(--primary-light); transform: scale(1.05); box-shadow: 0 5px 15px rgba(139,69,19,0.2); }
+        
+        /* 状态指示 */
+        .status-tag { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 12px; background: #f0f0f0; font-size: 11px; }
+        .status-dot { width: 6px; height: 6px; border-radius: 50%; margin-right: 6px; }
+        
+        /* 按钮样式 */
+        .btn-action { padding: 6px 15px; border-radius: 20px; border: 1px solid var(--border); background: white; font-size: 12px; cursor: pointer; transition: all 0.2s; }
+        .btn-action:hover { border-color: var(--primary); color: var(--primary); }
+        .btn-danger { background: #fff5f5; color: var(--error); border-color: #ffcfcf; }
+        .btn-danger:hover { background: var(--error); color: white; }
+        .btn-add { background: var(--primary); color: white; border: none; width: 24px; height: 24px; border-radius: 50%; cursor: pointer; display: none; align-items: center; justify-content: center; font-size: 18px; }
+        .btn-dissolve { padding: 5px 10px; background: var(--error); color: white; border: none; border-radius: 4px; font-size: 12px; cursor: pointer; display: none; }
+        
+        /* 弹窗样式 */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-content { background: white; padding: 25px; border-radius: 12px; width: 400px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        .modal-content h3 { margin-bottom: 20px; color: var(--primary); }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-size: 14px; color: #666; }
+        .form-group input, .form-group textarea { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; outline: none; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+        .btn-cancel { padding: 8px 15px; background: #eee; border: none; border-radius: 6px; cursor: pointer; }
+        .btn-confirm { padding: 8px 15px; background: var(--primary); color: white; border: none; border-radius: 6px; cursor: pointer; }
+
+        /* ========== 移动端响应式适配 ========== */
+        @media (max-width: 768px) {
+            .header {
+                padding: 12px 16px;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            .header h2 {
+                font-size: 16px;
+            }
+
+            .chat-container {
+                flex-direction: column;
+                width: 100%;
+                margin: 0;
+                border-radius: 0;
+                height: calc(100vh - 60px);
+            }
+
+            .room-list {
+                width: 100%;
+                max-height: 200px;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .room-list-header {
+                padding: 15px;
+                flex-direction: row;
+                justify-content: space-between;
+            }
+
+            .room-item {
+                padding: 12px 10px;
+            }
+
+            .chat-area {
+                flex: 1;
+                min-height: 0;
+            }
+
+            .chat-header {
+                padding: 12px 15px;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .chat-header h3 {
+                font-size: 15px;
+                width: 100%;
+            }
+
+            .messages {
+                padding: 12px;
+                gap: 8px;
+            }
+
+            .message {
+                padding: 8px 10px;
+            }
+
+            .avatar-wrapper {
+                width: 36px;
+                height: 36px;
+                font-size: 14px;
+                margin-right: 8px;
+            }
+
+            .message.sent .avatar-wrapper {
+                margin-left: 8px;
+            }
+
+            .message-body {
+                max-width: 75%;
+            }
+
+            .msg-bubble {
+                padding: 8px 11px;
+                font-size: 14px;
+            }
+
+            .sender-row {
+                font-size: 12px;
+                gap: 6px;
+            }
+
+            .role-tag {
+                font-size: 9px;
+                padding: 1px 5px;
+            }
+
+            .input-area {
+                padding: 12px 15px;
+                gap: 10px;
+            }
+
+            .input-area input {
+                padding: 12px 16px;
+                font-size: 14px;
+            }
+
+            .btn-send {
+                padding: 10px 20px;
+                font-size: 13px;
+            }
+
+            .btn-action {
+                padding: 5px 10px;
+                font-size: 11px;
+                white-space: nowrap;
+            }
+
+            .modal-content {
+                width: 95%;
+                max-width: 400px;
+                margin: 20px;
+                padding: 20px;
+                max-height: 80vh;
+                overflow-y: auto;
+            }
+
+            #emptyState {
+                padding: 40px 20px;
+            }
+
+            #emptyState img {
+                width: 120px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h2 {
+                font-size: 14px;
+            }
+
+            .room-list {
+                max-height: 150px;
+            }
+
+            .room-item h4 {
+                font-size: 13px;
+            }
+
+            .room-item p {
+                display: none;
+            }
+
+            .messages {
+                padding: 8px;
+            }
+
+            .avatar-wrapper {
+                width: 32px;
+                height: 32px;
+                font-size: 13px;
+            }
+
+            .message-body {
+                max-width: 80%;
+            }
+
+            .msg-bubble {
+                padding: 7px 10px;
+                font-size: 13px;
+                line-height: 1.4;
+            }
+
+            .input-area {
+                padding: 10px 12px;
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .input-wrapper {
+                width: 100%;
+            }
+
+            .btn-send {
+                width: 100%;
+                padding: 12px;
+            }
+
+            .btn-action {
+                font-size: 10px;
+                padding: 4px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div style="display:flex;align-items:center;gap:15px">
+            <a href="javascript:history.back()" style="color:white;text-decoration:none;font-size:20px">←</a>
+            <h2>💬 协作交流</h2>
+        </div>
+        <div id="headerActions" style="display:flex;align-items:center;gap:15px">
+            <a href="../portal.html">返回门户</a>
+        </div>
+    </header>
+
+    <div class="chat-container">
+        <div class="room-list">
+            <div class="room-list-header">
+                <span>协作房间 <span class="room-count" id="roomCount">0</span></span>
+                <button class="btn-add" id="btnAddRoom" onclick="showCreateModal()">+</button>
+            </div>
+            <div class="room-tabs" style="display:flex; padding:10px 15px; border-bottom:1px solid var(--border); gap:10px;">
+                <button class="tab-btn active" id="tabAll" onclick="switchRoomTab('all')">全部房间</button>
+                <button class="tab-btn" id="tabMy" onclick="switchRoomTab('my')">我的房间</button>
+            </div>
+            <div class="room-list-items" id="roomList"></div>
+        </div>
+
+        <div class="chat-area" id="chatArea">
+            <div class="empty-state" id="emptyState">
+                <div class="icon">💬</div>
+                <p>选择一个房间开始聊天</p>
+            </div>
+            <div id="chatContent" style="display:none; flex-direction:column; height:100%;">
+                <div class="chat-header">
+                    <div style="display:flex; flex-direction:column;">
+                        <h3 id="currentRoomName">房间名称</h3>
+                        <div id="wsStatus" class="status-tag" style="margin-top:5px;">
+                            <span class="status-dot" style="background:#ccc;"></span>
+                            <span class="status-text">正在连接实时通讯...</span>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:12px; align-items:center;">
+                        <button class="btn-action" onclick="showMemberModal()">👥 成员管理</button>
+                        <button class="btn-action" id="videoMeetingBtn" onclick="startVideoMeeting()" style="background:linear-gradient(135deg, #9C27B0, #673AB7); color:white; display:none;">📹 视频会议</button>
+                        <button class="btn-action btn-danger" id="btnDissolve" onclick="dissolveRoom()">解散房间</button>
+                        <button class="btn-action" id="btnEditRoom" onclick="showEditRoomModal()">✏️ 修改房间</button>
+                        <span style="color:#999; font-size:13px; font-weight:500;" id="memberCount"></span>
+                    </div>
+                </div>
+                <div class="messages" id="messages"></div>
+                <div class="input-area">
+                    <div class="input-wrapper">
+                        <input type="text" id="messageInput" placeholder="输入消息内容..." onkeypress="if(event.key==='Enter')sendMessage()">
+                    </div>
+                    <button class="btn-send" id="sendBtn" onclick="sendMessage()">发送</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 创建房间弹窗 -->
+    <div class="modal" id="createModal">
+        <div class="modal-content">
+            <h3>创建协作房间</h3>
+            <div class="form-group">
+                <label>房间ID号 <span style="color:#e74c3c; font-size:12px;">（6位数字，如123456）</span></label>
+                <input type="text" id="roomCode" placeholder="请输入6位数字ID" maxlength="6" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+            </div>
+            <div class="form-group">
+                <label>房间名称</label>
+                <input type="text" id="roomName" placeholder="例如：刺绣技艺交流群">
+            </div>
+            <div class="form-group">
+                <label>房间描述</label>
+                <textarea id="roomDesc" rows="3" placeholder="简单描述一下房间的用途..."></textarea>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="hideCreateModal()">取消</button>
+                <button class="btn-confirm" onclick="confirmCreateRoom()">确认创建</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 修改房间弹窗 -->
+    <div class="modal" id="editRoomModal">
+        <div class="modal-content">
+            <h3>修改房间信息</h3>
+            <input type="hidden" id="editRoomId">
+            <div class="form-group">
+                <label>房间ID号</label>
+                <input type="text" id="editRoomCode" placeholder="房间ID号" readonly style="background:#f0f0f0; color:#999;">
+            </div>
+            <div class="form-group">
+                <label>房间名称</label>
+                <input type="text" id="editRoomName" placeholder="房间名称">
+            </div>
+            <div class="form-group">
+                <label>房间描述</label>
+                <textarea id="editRoomDesc" rows="3" placeholder="简单描述一下房间的用途..."></textarea>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="hideEditModal()">取消</button>
+                <button class="btn-confirm" onclick="confirmUpdateRoom()">保存修改</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 成员管理弹窗 -->
+    <div class="modal" id="memberModal">
+        <div class="modal-content" style="width: 600px;">
+            <h3>👥 成员管理</h3>
+            
+            <!-- 邀请成员区域 -->
+            <div id="inviteSection" style="background: #f8f9fa; padding: 15px; border-radius: 10px; margin-bottom: 20px; display: none;">
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <input type="number" id="inviteUserId" placeholder="输入用户ID" style="flex: 1; padding: 10px 15px; border: 1px solid #ddd; border-radius: 6px; outline: none;" />
+                    <button onclick="confirmInviteMember()" class="btn-confirm" style="padding: 10px 20px;">邀请加入</button>
+                    <button onclick="cancelInvite()" style="padding: 10px 15px; background: #eee; border: none; border-radius: 6px; cursor: pointer;">取消</button>
+                </div>
+            </div>
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <span style="color: #666; font-size: 14px;" id="memberCountText">共 0 名成员</span>
+                <button id="btnShowInvite" onclick="showInviteInput()" class="btn-action" style="padding: 8px 16px; background: var(--primary); color: white; border: none; cursor: pointer; border-radius: 6px;">➕ 邀请成员</button>
+            </div>
+            
+            <div id="memberList" style="max-height: 350px; overflow-y: auto; margin-bottom: 20px;">
+                <!-- 成员项 -->
+            </div>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="hideMemberModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = '/api';
+        const token = sessionStorage.getItem('token');
+        let currentRoomId = null;
+        let userInfo = null;
+        let ws = null;
+        let messageTimer = null;
+        let currentRoom = null;
+
+        if (!token) { window.location.href = 'login.html'; }
+
+        function showCreateModal() { document.getElementById('createModal').style.display = 'flex'; }
+        function hideCreateModal() { document.getElementById('createModal').style.display = 'none'; }
+
+        async function confirmCreateRoom() {
+            const roomCode = document.getElementById('roomCode').value.trim();
+            const name = document.getElementById('roomName').value.trim();
+            const description = document.getElementById('roomDesc').value.trim();
+            if (!roomCode) return alert('请输入房间ID号');
+            if (roomCode.length !== 6) return alert('房间ID号必须为6位数字');
+            if (!name) return alert('请输入房间名称');
+
+            try {
+                const res = await api('/chat/room/create', {
+                    method: 'POST',
+                    body: JSON.stringify({ roomCode, name, description })
+                });
+                if (res.code === 1) {
+                    hideCreateModal();
+                    document.getElementById('roomCode').value = '';
+                    document.getElementById('roomName').value = '';
+                    document.getElementById('roomDesc').value = '';
+                    loadRooms();
+                } else {
+                    alert(res.msg);
+                }
+            } catch(e) { alert('创建失败'); }
+        }
+
+        async function dissolveRoom() {
+            if (!confirm('确定要解散并删除该交流房间吗？此操作不可恢复。')) return;
+            try {
+                const res = await api(`/chat/room/${currentRoomId}`, { method: 'DELETE' });
+                if (res.code === 1) {
+                    alert('房间已解散');
+                    location.reload();
+                } else {
+                    alert(res.msg);
+                }
+            } catch(e) { alert('操作失败'); }
+        }
+
+        function showEditRoomModal() {
+            if (!currentRoom || !currentRoomId) {
+                alert('请先选择一个房间');
+                return;
+            }
+            document.getElementById('editRoomId').value = currentRoomId;
+            document.getElementById('editRoomCode').value = currentRoom.roomCode || '';
+            document.getElementById('editRoomName').value = currentRoom.name || '';
+            document.getElementById('editRoomDesc').value = currentRoom.description || '';
+            document.getElementById('editRoomModal').style.display = 'flex';
+        }
+
+        function hideEditModal() {
+            document.getElementById('editRoomModal').style.display = 'none';
+        }
+
+        async function confirmUpdateRoom() {
+            const roomId = document.getElementById('editRoomId').value;
+            const name = document.getElementById('editRoomName').value.trim();
+            const description = document.getElementById('editRoomDesc').value.trim();
+
+            if (!name) return alert('请输入房间名称');
+
+            try {
+                const res = await api(`/chat/room/${roomId}`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ name, description })
+                });
+                if (res.code === 1) {
+                    alert('房间信息已更新');
+                    hideEditModal();
+                    loadRooms();
+                    if (currentRoomId == roomId) {
+                        currentRoom.name = name;
+                        currentRoom.description = description;
+                        document.getElementById('currentRoomName').textContent = name;
+                    }
+                } else {
+                    alert(res.msg);
+                }
+            } catch(e) { alert('操作失败'); }
+        }
+
+        async function startVideoMeeting() {
+            if (!currentRoomId) {
+                alert('请先选择一个房间');
+                return;
+            }
+
+            // 先检查会议状态
+            try {
+                const statusRes = await fetch(`${API}/chat/room/${currentRoomId}/meeting/status`, {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const statusData = await statusRes.json();
+
+                if (statusData.code === 1 && statusData.data && statusData.data.meetingStatus === 1) {
+                    // 已有会议在进行中，所有人都可以加入
+                    window.open(`video-meeting.html?roomId=${currentRoomId}`, '_blank', 'width=1200,height=800');
+                    return;
+                }
+            } catch(e) {
+                console.error('检查会议状态失败:', e);
+            }
+
+            // 没有会议在进行中，检查权限
+            const userRole = userInfo?.role;
+            if (userRole === 1 || userRole === '1') {
+                alert('普通用户不能发起视频会议，请等待管理员或传承人发起会议');
+                return;
+            }
+
+            // 调用开始会议API
+            try {
+                const startRes = await fetch(`${API}/chat/room/${currentRoomId}/meeting/start`, {
+                    method: 'POST',
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const startData = await startRes.json();
+                if (startData.code !== 1) {
+                    alert(startData.msg || '启动会议失败');
+                    return;
+                }
+            } catch(e) {
+                alert('启动会议失败');
+                return;
+            }
+
+            // 打开视频会议页面
+            window.open(`video-meeting.html?roomId=${currentRoomId}`, '_blank', 'width=1200,height=800');
+        }
+
+        async function showMemberModal() {
+            document.getElementById('memberModal').style.display = 'flex';
+            
+            // 先确保已加入房间，再加载成员列表
+            if (currentRoomId && userInfo?.id) {
+                try {
+                    await api(`/chat/room/${currentRoomId}/join`, { method: 'POST' });
+                    console.log('成员管理：确保已加入房间');
+                } catch(e) {
+                    console.error('成员管理：加入房间失败', e);
+                }
+            }
+            
+            loadMembers();
+            
+            // 根据权限显示/隐藏邀请按钮
+            const btnShowInvite = document.getElementById('btnShowInvite');
+            if (userInfo && (userInfo.role === 3 || currentRoom?.ownerId === userInfo.id)) {
+                btnShowInvite.style.display = 'inline-block';
+            } else {
+                btnShowInvite.style.display = 'none';
+            }
+        }
+        
+        function hideMemberModal() { 
+            document.getElementById('memberModal').style.display = 'none';
+            cancelInvite();
+        }
+        
+        function showInviteInput() {
+            document.getElementById('inviteSection').style.display = 'block';
+            document.getElementById('inviteUserId').focus();
+        }
+        
+        function cancelInvite() {
+            document.getElementById('inviteSection').style.display = 'none';
+            document.getElementById('inviteUserId').value = '';
+        }
+        
+        async function confirmInviteMember() {
+            const targetUserId = parseInt(document.getElementById('inviteUserId').value);
+            if (!targetUserId || isNaN(targetUserId)) {
+                alert('请输入有效的用户ID');
+                return;
+            }
+            
+            try {
+                const res = await api(`/chat/room/${currentRoomId}/invite?targetUserId=${targetUserId}`, { method: 'POST' });
+                if (res.code === 1) {
+                    alert(res.msg);
+                    cancelInvite();
+                    loadMembers();
+                } else {
+                    alert(res.msg || '邀请失败');
+                }
+            } catch(e) {
+                alert('网络错误，邀请失败');
+            }
+        }
+
+        async function loadMembers() {
+            try {
+                console.log('=== 成员管理调试 ===');
+                console.log('当前房间ID:', currentRoomId);
+                console.log('当前用户:', userInfo);
+                
+                const res = await api(`/chat/room/${currentRoomId}/members`);
+                console.log('成员API返回:', res);
+                
+                if (res.code === 1) {
+                    const members = res.data || [];
+                    console.log('成员列表:', members);
+                    document.getElementById('memberCountText').textContent = `共 ${members.length} 名成员`;
+                    const list = document.getElementById('memberList');
+                    
+                    if (members.length === 0) {
+                        list.innerHTML = `
+                            <div style="padding: 30px; text-align: center; color: #999;">
+                                <div style="font-size: 40px; margin-bottom: 10px;">👥</div>
+                                <div>暂无成员</div>
+                                <div style="font-size: 12px; color: #bbb; margin-top: 10px;">
+                                    提示：用户进入房间后会自动成为成员
+                                </div>
+                            </div>
+                        `;
+                        return;
+                    }
+                    
+                    list.innerHTML = members.map(m => {
+                        // 房间角色
+                        const isOwner = m.role === 2;
+                        const isAdmin = m.role === 1;
+                        let roomRoleLabel = '';
+                        let roomRoleClass = '';
+                        
+                        if (isOwner) {
+                            roomRoleLabel = '👑 群主';
+                            roomRoleClass = 'role-admin';
+                        } else if (isAdmin) {
+                            roomRoleLabel = '⭐ 管理员';
+                            roomRoleClass = 'role-inheritor';
+                        } else {
+                            roomRoleLabel = '成员';
+                            roomRoleClass = 'role-user';
+                        }
+                        
+                        // 系统角色（userRole）
+                        let systemRoleLabel = '';
+                        let systemRoleStyle = '';
+                        
+                        if (m.userRole === 3) {
+                            systemRoleLabel = '[系统管理员]';
+                            systemRoleStyle = 'color: #e74c3c; font-weight: bold;';
+                        } else if (m.userRole === 2) {
+                            systemRoleLabel = '[非遗传承人]';
+                            systemRoleStyle = 'color: #3498db; font-weight: 500;';
+                        } else {
+                            systemRoleLabel = '[普通用户]';
+                            systemRoleStyle = 'color: #95a5a6;';
+                        }
+                        
+                        // 操作按钮
+                        let actions = '';
+                        const canManage = (currentRoom?.ownerId === userInfo?.id) || (userInfo?.role === 3);
+                        
+                        if (canManage && m.userId !== userInfo?.id && !isOwner) {
+                            actions = `
+                                <div style="display: flex; gap: 8px; margin-top: 8px;">
+                                    ${!isAdmin ? `<button onclick="toggleAdmin(${m.userId}, true)" style="padding: 4px 12px; font-size: 11px; cursor: pointer; background: #27ae60; color: white; border: none; border-radius: 4px;">设为管理员</button>` : ''}
+                                    ${isAdmin ? `<button onclick="toggleAdmin(${m.userId}, false)" style="padding: 4px 12px; font-size: 11px; cursor: pointer; background: #f39c12; color: white; border: none; border-radius: 4px;">撤销管理</button>` : ''}
+                                    <button onclick="kickMember(${m.id}, '${m.username || '该用户'}')" style="padding: 4px 12px; font-size: 11px; cursor: pointer; background: #e74c3c; color: white; border: none; border-radius: 4px;">移出房间</button>
+                                </div>
+                            `;
+                        }
+                        
+                        return `
+                            <div style="padding: 15px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: flex-start;">
+                                <div style="flex: 1;">
+                                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+                                        <span style="font-weight: 600; font-size: 15px; color: var(--dark);">${m.username || '用户' + m.userId}</span>
+                                        <span class="role-badge ${roomRoleClass}" style="font-size: 11px;">${roomRoleLabel}</span>
+                                        <span style="${systemRoleStyle}; font-size: 11px;">${systemRoleLabel}</span>
+                                    </div>
+                                    <div style="color: #999; font-size: 12px;">用户ID: ${m.userId}</div>
+                                    ${actions}
+                                </div>
+                                ${isOwner ? '<span style="background: linear-gradient(135deg, #f093fb, #f5576c); color: white; padding: 3px 8px; border-radius: 10px; font-size: 10px;">创建者</span>' : ''}
+                            </div>
+                        `;
+                    }).join('');
+                }
+            } catch(e) {
+                console.error('Load members error:', e);
+            }
+        }
+
+        async function kickMember(memberId, memberName) {
+            if (!confirm(`确定要将 "${memberName}" 移出房间吗？`)) return;
+            
+            try {
+                const res = await api(`/chat/room/${currentRoomId}/member/${memberId}`, { method: 'DELETE' });
+                if (res.code === 1) {
+                    alert(res.msg);
+                    loadMembers();
+                } else {
+                    alert(res.msg || '操作失败');
+                }
+            } catch(e) {
+                alert('网络错误，操作失败');
+            }
+        }
+
+        async function toggleAdmin(targetUserId, isAdmin) {
+            try {
+                const res = await api(`/chat/room/${currentRoomId}/admin?targetUserId=${targetUserId}&isAdmin=${isAdmin}`, { method: 'POST' });
+                if (res.code === 1) {
+                    loadMembers();
+                } else {
+                    alert(res.msg);
+                }
+            } catch(e) { alert('操作失败'); }
+        }
+
+        function updateWsStatus(status) {
+            const statusDiv = document.getElementById('wsStatus');
+            if (!statusDiv) return;
+            const dot = statusDiv.querySelector('.status-dot');
+            const text = statusDiv.querySelector('.status-text');
+            if (status === 'connected') {
+                dot.style.background = '#27ae60';
+                text.textContent = '实时通讯已连接';
+            } else if (status === 'disconnected') {
+                dot.style.background = '#e74c3c';
+                text.textContent = '实时通讯已断开';
+            } else {
+                dot.style.background = '#ccc';
+                text.textContent = '正在连接...';
+            }
+        }
+
+        async function api(url, options = {}) {
+            options.headers = { ...options.headers, 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' };
+            const res = await fetch(`${API}${url}`, options);
+            if (!res.ok) {
+                if (res.status === 401) {
+                    alert('登录已过期，请重新登录');
+                    window.location.href = 'login.html';
+                }
+                throw new Error('API request failed');
+            }
+            return res.json();
+        }
+
+        async function loadUserInfo() {
+            try {
+                const data = await api('/user/info');
+                if (data.code === 1) {
+                    userInfo = data.data;
+                    document.getElementById('headerActions').innerHTML = `
+                        <div class="user-menu" onclick="toggleUserMenu()">
+                            <div class="user-avatar">${userInfo.username ? userInfo.username.charAt(0).toUpperCase() : 'U'}</div>
+                            <span style="font-size:14px; font-weight:500;">${userInfo.username}</span>
+                            <div class="user-dropdown" id="userDropdown">
+                                <div class="user-dropdown-item" onclick="goToDashboard()">📱 个人中心</div>
+                                <div class="user-dropdown-item" onclick="switchAccount()">🔄 切换账户</div>
+                                <div class="user-dropdown-item danger" onclick="logout()">🚪 退出登录</div>
+                            </div>
+                        </div>
+                        <a href="../portal.html" style="color:white; text-decoration:none; font-size:14px; margin-left:15px;">返回门户</a>
+
+                    `;
+                    // 只有传承人(2)和管理员(3)可以创建房间
+                    if (userInfo.role === 2 || userInfo.role === 3) {
+                        document.getElementById('btnAddRoom').style.display = 'flex';
+                    }
+                    // 所有用户都可以加入视频会议
+                    document.getElementById('videoMeetingBtn').style.display = 'inline-block';
+                }
+            } catch(e) {}
+        }
+
+        async function checkLogin() {
+            const token = sessionStorage.getItem('token');
+            if (!token) return;
+            try {
+                const res = await fetch(API + '/user/info', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const data = await res.json();
+                if (data.code === 1) {
+                    const user = data.data;
+                    const roleNames = { 1: '普通用户', 2: '非遗传承人', 3: '管理员' };
+                    document.getElementById('headerActions').innerHTML = `
+                        <div class="user-menu">
+                            <div class="user-avatar" onclick="toggleUserMenu()">${user.username ? user.username.charAt(0).toUpperCase() : 'U'}</div>
+                            <div class="user-dropdown" id="userDropdown">
+                                <div class="user-dropdown-item" onclick="goToDashboard()">📱 个人中心</div>
+                                <div class="user-dropdown-item" onclick="goToChat()">💬 交流互动</div>
+                                <div class="user-dropdown-item danger" onclick="handleLogout()">🚪 退出登录</div>
+                            </div>
+                        </div>
+                    `;
+                }
+            } catch(e) {}
+        }
+
+        function toggleUserMenu() {
+            const dropdown = document.getElementById('userDropdown');
+            if (dropdown) dropdown.classList.toggle('show');
+        }
+
+        function goToDashboard() {
+            const token = sessionStorage.getItem('token');
+            if (!token) { window.location.href = 'login.html'; return; }
+            try {
+                const parts = token.split('.');
+                const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+                const jsonStr = decodeURIComponent(escape(atob(base64)));
+                const payload = JSON.parse(jsonStr);
+                if (payload.role === 3) {
+                    const effectiveAdminType = (payload.adminType === 1 || payload.adminType == null) ? 1 : payload.adminType;
+                    window.location.href = effectiveAdminType === 1 ? 'admin.html' : 'manager-dashboard.html';
+                } else if (payload.role === 2) {
+                    window.location.href = 'inheritor-dashboard.html';
+                } else {
+                    window.location.href = 'user-dashboard.html';
+                }
+            } catch(e) { window.location.href = 'login.html'; }
+        }
+
+        function goToChat() { window.location.href = 'chat.html'; }
+
+        function handleLogout() {
+            sessionStorage.removeItem('token');
+            sessionStorage.removeItem('currentUserId');
+            sessionStorage.removeItem('currentUsername');
+            window.location.href = 'login.html';
+        }
+
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.user-menu')) {
+                document.getElementById('userDropdown')?.classList.remove('show');
+            }
+        });
+
+        let currentTab = 'all';
+
+        function switchRoomTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+            document.getElementById(`tab${tab.charAt(0).toUpperCase() + tab.slice(1)}`).classList.add('active');
+            loadRooms();
+        }
+
+        async function loadRooms() {
+            try {
+                const url = currentTab === 'my' ? '/chat/rooms/my' : '/chat/rooms';
+                const data = await api(url);
+                const rooms = data.data || [];
+                document.getElementById('roomCount').textContent = rooms.length;
+                document.getElementById('roomList').innerHTML = rooms.length > 0 ? rooms.map(r => `
+                    <div class="room-item" onclick="enterRoom(${r.id}, '${r.name}')">
+                        <h4>${r.name}</h4>
+                        <p>${r.description || '暂无描述'}</p>
+                        <span class="room-code">房间ID: ${r.roomCode || '-'}</span>
+                    </div>
+                `).join('') : `<div style="padding:20px; text-align:center; color:#999">${currentTab === 'my' ? '您还没有创建房间' : '暂无房间'}</div>`;
+            } catch(e) { console.error(e); }
+        }
+
+        async function enterRoom(roomId, roomName) {
+            console.log('=== 进入房间 ===');
+            console.log('房间ID:', roomId, '房间名称:', roomName);
+            
+            document.querySelectorAll('.room-item').forEach(el => el.classList.remove('active'));
+            // 找到对应的房间并高亮
+            const items = document.querySelectorAll('.room-item');
+            for(let item of items) {
+                if(item.querySelector('h4').textContent === roomName) {
+                    item.classList.add('active');
+                    break;
+                }
+            }
+            
+            currentRoomId = roomId;
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('chatContent').style.display = 'flex';
+            document.getElementById('currentRoomName').textContent = roomName;
+            
+            // 自动加入房间（确保当前用户是成员）
+            try {
+                console.log('=== 尝试加入房间 ===');
+                console.log('房间ID:', roomId);
+                console.log('用户信息:', userInfo);
+                
+                const joinRes = await api(`/chat/room/${roomId}/join`, { method: 'POST' });
+                console.log('加入房间结果:', JSON.stringify(joinRes));
+                
+                if (joinRes.code === 1) {
+                    console.log('✅ 成功加入房间');
+                } else {
+                    console.log('⚠️ 加入房间返回:', joinRes.msg);
+                }
+            } catch(e) {
+                console.error('❌ 加入房间失败:', e);
+            }
+
+            // 获取房间详情（判断是否为群主）
+            try {
+                const res = await api(`/chat/room/${roomId}`);
+                if (res.code === 1) {
+                    currentRoom = res.data;
+                    // 只有群主或管理员可以解散
+                    if (currentRoom.ownerId === userInfo.id || userInfo.role === 3) {
+                        document.getElementById('btnDissolve').style.display = 'block';
+                        document.getElementById('btnEditRoom').style.display = 'block';
+                    } else {
+                        document.getElementById('btnDissolve').style.display = 'none';
+                        document.getElementById('btnEditRoom').style.display = 'none';
+                    }
+                }
+            } catch(e) {}
+
+            // 清除之前的定时器
+            if (messageTimer) clearInterval(messageTimer);
+            
+            // 加载历史消息
+            loadMessages(true); // 首次进入强制滚动到底部
+            
+            // 建立 WebSocket 连接
+            connectWebSocket();
+        }
+
+        // 生成用户专属颜色（基于用户名hash）
+        function getUserColor(name, id) {
+            const colors = [
+                '#4a90d9', '#e74c3c', '#2ecc71', '#f39c12', '#9b59b6',
+                '#1abc9c', '#3498db', '#e67e22', '#16a085', '#c0392b',
+                '#8e44ad', '#27ae60', '#2980b9', '#d35400', '#f1c40f'
+            ];
+            const hash = (name ? name : String(id)).split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+            return colors[hash % colors.length];
+        }
+
+        async function loadMessages(forceScroll = false) {
+            if (!currentRoomId) return;
+
+            if (!userInfo) {
+                await loadUserInfo();
+            }
+
+            try {
+                const data = await api(`/chat/room/${currentRoomId}/messages`);
+                const messages = data.data || [];
+                const messagesDiv = document.getElementById('messages');
+
+                console.log('=== 消息加载 ===');
+                console.log('当前用户:', userInfo?.username, 'ID:', userInfo?.id, '角色:', userInfo?.role);
+                console.log('消息数量:', messages.length);
+                if (messages.length > 0) {
+                    console.log('第一条消息示例:', JSON.stringify(messages[0]));
+                }
+
+                if (messages.length === 0) {
+                    messagesDiv.innerHTML = '<div style="padding:40px; text-align:center; color:#999">暂无消息，快来打个招呼吧 🎉</div>';
+                    return;
+                }
+
+                const isAtBottom = messagesDiv.scrollHeight - messagesDiv.scrollTop <= messagesDiv.clientHeight + 100;
+
+                let html = '';
+                let lastSenderId = null;
+
+                messages.forEach((m) => {
+                    // 判断是否为本人消息
+                    const currentUserId = userInfo?.id;
+                    const messageSenderId = m.senderId;
+
+                    let isOwn = false;
+                    if (currentUserId != null && messageSenderId != null) {
+                        isOwn = String(currentUserId).trim() === String(messageSenderId).trim();
+                    }
+
+                    // 处理用户名（后端已通过 COALESCE 确保不为空）
+                    let senderName = m.senderName || ('用户' + messageSenderId);
+
+                    // 获取角色信息
+                    let roleTag = '';
+                    let roleClass = '';
+                    let roleText = '';
+
+                    const role = isOwn ? (userInfo?.role || 1) : (m.senderRole || 1);
+                    const roleNum = parseInt(role) || 1;
+
+                    if (roleNum === 3) {
+                        roleClass = 'tag-admin';
+                        roleText = '[管理员]';
+                    } else if (roleNum === 2) {
+                        roleClass = 'tag-inheritor';
+                        roleText = '[传承人]';
+                    } else {
+                        roleClass = 'tag-user';
+                        roleText = '[用户]';
+                    }
+
+                    // 始终显示角色标签
+                    roleTag = `<span class="role-tag ${roleClass}">${roleText}</span>`;
+
+                    // 头像颜色和首字母
+                    const avatarColor = getUserColor(senderName, m.senderId);
+                    const avatarLetter = senderName.charAt(0).toUpperCase();
+                    const timeStr = m.createTime ? formatTime(m.createTime) : '';
+
+                    // 判断是否显示头像和昵称（连续同一人的消息不重复显示）
+                    const showHeader = (lastSenderId !== m.senderId);
+
+                    html += `
+                        <div class="message ${isOwn ? 'sent' : 'received'}">
+                            <div class="avatar-wrapper" style="background: ${avatarColor}">
+                                ${avatarLetter}
+                            </div>
+                            <div class="message-body">
+                                ${showHeader ? `
+                                    <div class="sender-row">
+                                        <span class="sender-nickname">${escapeHtml(senderName)}</span>
+                                        ${roleTag}
+                                        <span class="msg-time">${timeStr}</span>
+                                    </div>
+                                ` : ''}
+                                <div class="msg-bubble">${escapeHtml(m.content)}</div>
+                            </div>
+                        </div>
+                    `;
+
+                    lastSenderId = m.senderId;
+                });
+
+                messagesDiv.innerHTML = html;
+
+                if (isAtBottom || forceScroll) {
+                    setTimeout(() => {
+                        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+                    }, 100);
+                }
+            } catch(e) {
+                console.error('Load messages error:', e);
+            }
+        }
+
+        function formatTime(dateStr) {
+            const date = new Date(dateStr);
+            const now = new Date();
+            const isToday = date.toDateString() === now.toDateString();
+
+            if (isToday) {
+                return date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+            } else {
+                return date.toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function connectWebSocket() {
+            if (ws) {
+                ws.close();
+            }
+            const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${location.host}/ws/chat?token=${token}&roomId=${currentRoomId}`;
+            ws = new WebSocket(wsUrl);
+            
+            ws.onopen = function() {
+                updateWsStatus('connected');
+            };
+
+            ws.onmessage = function(event) {
+                console.log('Received WS message:', event.data);
+                // 收到消息后刷新列表
+                loadMessages();
+            };
+            
+            ws.onclose = function() { 
+                console.log('WS connection closed');
+                updateWsStatus('disconnected');
+                // 3秒后尝试重连
+                if (currentRoomId) {
+                    setTimeout(connectWebSocket, 3000); 
+                }
+            };
+            
+            ws.onerror = function(err) {
+                console.error('WS error:', err);
+                updateWsStatus('disconnected');
+            };
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const content = input.value.trim();
+            if (!content || !currentRoomId) return;
+            
+            const btn = document.getElementById('sendBtn');
+            btn.disabled = true;
+            btn.textContent = '发送中...';
+            
+            try {
+                const res = await api('/chat/message/send', {
+                    method: 'POST',
+                    body: JSON.stringify({ roomId: currentRoomId, content })
+                });
+                
+                if (res.code === 1) {
+                    input.value = '';
+                    loadMessages(true); // 发送成功后立即刷新并滚动到底部
+                } else {
+                    alert(res.msg || '发送失败');
+                }
+            } catch(e) { 
+                console.error(e);
+                alert('网络错误，发送失败'); 
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '发送';
+                input.focus();
+            }
+        }
+
+        checkLogin();
+        loadUserInfo();
+        loadRooms();
+
+        // 检查URL参数，如果有roomId则自动进入房间
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlRoomId = urlParams.get('roomId');
+        if (urlRoomId) {
+            enterRoom(parseInt(urlRoomId));
+        }
+
+        // 定时刷新消息
+        setInterval(() => {
+            if (currentRoomId && document.getElementById('messages')) {
+                loadMessages(false);
+            }
+        }, 15000); // 每15秒刷新一次（作为WebSocket的备用方案）
+    </script>
+</body>
+</html>

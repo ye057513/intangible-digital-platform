@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>非遗详情 - 非遗数字化传承平台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #8B4513; --primary-light: #A0522D; --secondary: #DAA520;
+            --dark: #2C1810; --light: #FFF8DC; --gray: #F5F5DC;
+            --text: #333; --text-light: #666; --border: #e0e0e0;
+            --success: #27ae60; --error: #e74c3c;
+        }
+        body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: var(--light); color: var(--text); }
+        .top-bar { background: var(--dark); color: rgba(255,255,255,0.7); padding: 8px 40px; display: flex; justify-content: space-between; font-size: 13px; }
+        .top-bar a { color: rgba(255,255,255,0.7); text-decoration: none; }
+        .top-bar a:hover { color: white; }
+        .header { background: linear-gradient(135deg, var(--dark) 0%, var(--primary) 100%); color: white; padding: 25px 40px; display: flex; justify-content: space-between; align-items: center; }
+        .header h2 { font-size: 24px; letter-spacing: 2px; }
+        .header-actions { display: flex; gap: 12px; align-items: center; }
+        .btn { padding: 10px 22px; border: none; border-radius: 25px; cursor: pointer; font-size: 14px; font-weight: 500; text-decoration: none; display: inline-block; transition: all 0.3s; }
+        .btn-primary { background: var(--secondary); color: var(--dark); }
+        .btn-primary:hover { background: #FFD700; transform: translateY(-2px); }
+        .btn-outline { background: transparent; color: white; border: 1px solid rgba(255,255,255,0.5); }
+        .btn-outline:hover { background: rgba(255,255,255,0.1); }
+        .user-menu { position: relative; }
+        .user-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--secondary); color: var(--dark); display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: bold; font-size: 16px; border: 2px solid rgba(255,255,255,0.2); transition: all 0.3s; }
+        .user-avatar:hover { transform: scale(1.05); border-color: white; }
+        .user-dropdown { position: absolute; top: 50px; right: 0; background: white; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); min-width: 180px; display: none; z-index: 100; border: 1px solid var(--border); overflow: hidden; }
+        .user-dropdown.show { display: block; }
+        .user-dropdown-item { padding: 12px 20px; color: #333 !important; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 10px; font-size: 14px; text-decoration: none; }
+        .user-dropdown-item:hover { background: var(--light); color: var(--primary) !important; }
+        .user-dropdown-item.danger { color: #e74c3c !important; }
+        .user-info { padding: 15px 20px; border-bottom: 1px solid #eee; background: #fcfaf5; }
+        .user-info .name { font-weight: 600; color: #333; font-size: 15px; }
+        .user-info .role { font-size: 12px; color: #888; margin-top: 4px; }
+        .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+        .back-btn { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 25px; padding: 12px 24px; background: white; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; font-size: 14px; color: var(--text); transition: all 0.3s ease; text-decoration: none; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+        .back-btn:hover { border-color: var(--primary); color: var(--primary); transform: translateX(-3px); }
+        .card { background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); margin-bottom: 25px; overflow: hidden; transition: all 0.3s ease; }
+        .card:hover { box-shadow: 0 8px 25px rgba(139,69,19,0.12); }
+        .card-header { padding: 18px 28px; border-bottom: 1px solid var(--border); background: linear-gradient(to right, #fafafa, white); }
+        .card-header h3 { font-size: 19px; color: var(--primary); letter-spacing: 1px; }
+        .card-body { padding: 28px; }
+        .culture-header { display: flex; gap: 35px; margin-bottom: 15px; }
+        .culture-cover { width: 320px; height: 220px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 85px; color: white; flex-shrink: 0; box-shadow: 0 6px 20px rgba(139,69,19,0.2); overflow: hidden; }
+        .culture-cover img { width: 100%; height: 100%; object-fit: cover; border-radius: 14px; }
+        .culture-info h2 { font-size: 30px; color: var(--primary); margin-bottom: 12px; letter-spacing: 1px; }
+        .culture-info .meta { display: flex; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+        .culture-info .meta span { padding: 6px 16px; background: linear-gradient(135deg, var(--light), #fff); color: var(--primary); border-radius: 20px; font-size: 13px; font-weight: 500; border: 1px solid rgba(139,69,19,0.1); }
+        .culture-info .intro { color: var(--text-light); line-height: 1.9; font-size: 15px; }
+        .tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+        .tag { padding: 6px 18px; background: linear-gradient(135deg, var(--secondary), #FFD700); color: var(--dark); border-radius: 20px; font-size: 13px; font-weight: 600; }
+        .video-list { display: grid; gap: 18px; }
+        .video-item { display: flex; justify-content: space-between; align-items: center; padding: 18px 22px; border: 2px solid var(--border); border-radius: 10px; transition: all 0.3s ease; cursor: pointer; }
+        .video-item:hover { border-color: var(--primary); background: var(--light); transform: translateX(5px); }
+        .video-item h5 { font-size: 16px; margin-bottom: 6px; color: var(--text); }
+        .video-item p { font-size: 13px; color: var(--text-light); line-height: 1.5; }
+        .material-table { width: 100%; border-collapse: collapse; }
+        .material-table th, .material-table td { padding: 14px 18px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; }
+        .material-table th { background: linear-gradient(to right, #f9f9f9, white); color: var(--text-light); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .material-table tr:hover td { background: var(--light); }
+        .inheritor-card { display: flex; gap: 24px; padding: 24px; border: 2px solid var(--border); border-radius: 12px; margin-bottom: 18px; transition: all 0.3s ease; }
+        .inheritor-card:hover { border-color: var(--primary); box-shadow: 0 6px 18px rgba(139,69,19,0.1); }
+        .inheritor-avatar { width: 85px; height: 85px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; display: flex; align-items: center; justify-content: center; font-size: 38px; flex-shrink: 0; box-shadow: 0 4px 12px rgba(139,69,19,0.2); }
+        .inheritor-info h4 { font-size: 19px; margin-bottom: 10px; color: var(--text); }
+        .inheritor-info p { font-size: 14px; color: var(--text-light); line-height: 1.7; }
+        .inheritor-info .level { display: inline-block; padding: 5px 14px; background: linear-gradient(135deg, var(--secondary), #FFD700); color: var(--dark); border-radius: 20px; font-size: 12px; font-weight: 600; margin-top: 10px; }
+        .empty { text-align: center; padding: 50px 20px; color: #999; }
+        .empty .icon { font-size: 55px; margin-bottom: 15px; }
+        .loading { text-align: center; padding: 80px; color: #999; font-size: 16px; }
+        /* 评论区样式 - 抖音风格 */
+        .comments-section { margin-top: 30px; }
+        .comments-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .comments-header h3 { font-size: 18px; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+        .comments-count { background: var(--secondary); color: var(--dark); padding: 4px 12px; border-radius: 12px; font-size: 13px; font-weight: 600; }
+        .comment-input-box { background: #fafafa; border-radius: 10px; padding: 15px; margin-bottom: 20px; }
+        .comment-input-box textarea { width: 100%; height: 80px; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 14px; resize: none; font-family: inherit; transition: border-color 0.3s; }
+        .comment-input-box textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(139,69,19,0.1); }
+        .comment-input-box .submit-row { display: flex; justify-content: flex-end; margin-top: 10px; }
+        .comment-list { display: flex; flex-direction: column; gap: 0; }
+        .comment-item { padding: 16px 0; border-bottom: 1px solid #f0f0f0; transition: background 0.2s; }
+        .comment-item:last-child { border-bottom: none; }
+        .comment-item:hover { background: rgba(139,69,19,0.02); }
+        .comment-header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+        .comment-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: bold; flex-shrink: 0; overflow: hidden; }
+        .comment-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .comment-author-info { flex: 1; }
+        .comment-author { font-weight: 600; color: var(--text); font-size: 14px; }
+        .comment-time { font-size: 12px; color: #999; }
+        .comment-content { font-size: 14px; line-height: 1.7; color: var(--text); margin-bottom: 10px; padding-left: 48px; }
+        .comment-actions { display: flex; gap: 20px; font-size: 13px; padding-left: 48px; }
+        .comment-action { display: flex; align-items: center; gap: 4px; cursor: pointer; color: #999; transition: all 0.2s; user-select: none; padding: 4px 8px; border-radius: 12px; }
+        .comment-action:hover { background: #f5f5f5; }
+        .comment-action .like-icon { font-size: 16px; transition: transform 0.3s; display: inline-block; }
+        .comment-action.liked { color: #fe2c55; }
+        .comment-action.liked .like-icon { transform: scale(1.2); }
+        .comment-action .like-icon.liked-anim { animation: likeAnim 0.4s ease; }
+        @keyframes likeAnim { 0% { transform: scale(1); } 50% { transform: scale(1.4); } 100% { transform: scale(1.2); } }
+        /* 点赞状态增强 */
+        .comment-action .like-text { font-weight: 600; }
+        .comment-action.liked .like-text { color: #fe2c55; }
+        /* 回复区域 */
+        .reply-preview { padding-left: 48px; margin-top: 8px; }
+        .reply-preview-item { background: #f7f7f7; border-radius: 8px; padding: 10px 12px; margin-bottom: 6px; font-size: 13px; line-height: 1.6; }
+        .reply-preview-item .reply-author { font-weight: 600; color: var(--primary); margin-right: 6px; }
+        .reply-preview-item .reply-content { color: var(--text); }
+        .reply-preview-item .reply-time { font-size: 11px; color: #bbb; margin-left: 8px; }
+        .reply-toggle { padding-left: 48px; margin-top: 6px; }
+        .reply-toggle-btn { font-size: 13px; color: var(--primary); cursor: pointer; padding: 4px 0; transition: color 0.2s; background: none; border: none; font-family: inherit; }
+        .reply-toggle-btn:hover { color: var(--primary-light); }
+        .reply-all-list { padding-left: 48px; margin-top: 6px; display: none; }
+        .reply-all-list.show { display: block; }
+        .reply-all-item { background: #f7f7f7; border-radius: 8px; padding: 10px 12px; margin-bottom: 6px; font-size: 13px; line-height: 1.6; }
+        .reply-all-item .reply-author { font-weight: 600; color: var(--primary); margin-right: 6px; }
+        .reply-all-item .reply-content { color: var(--text); }
+        .reply-all-item .reply-time { font-size: 11px; color: #bbb; margin-left: 8px; }
+        .reply-input-area { padding-left: 48px; margin-top: 10px; display: none; }
+        .reply-input-area.show { display: flex; gap: 10px; align-items: center; }
+        .reply-input-area input { flex: 1; padding: 10px 16px; border: 1px solid var(--border); border-radius: 24px; font-size: 13px; transition: border-color 0.3s; font-family: inherit; }
+        .reply-input-area input:focus { outline: none; border-color: var(--primary); }
+        .reply-input-area button { padding: 8px 20px; background: var(--primary); color: white; border: none; border-radius: 24px; font-size: 13px; cursor: pointer; transition: background 0.3s; white-space: nowrap; }
+        .reply-input-area button:hover { background: var(--primary-light); }
+        .login-prompt { background: #fff3cd; border: 1px solid #ffeeba; border-radius: 8px; padding: 12px 15px; text-align: center; color: #856404; font-size: 14px; }
+        .login-prompt a { color: var(--primary); text-decoration: underline; }
+        @media (max-width: 768px) {
+            .culture-header { flex-direction: column; text-align: center; }
+            .culture-cover { width: 100%; height: 200px; }
+            .header { flex-direction: column; text-align: center; gap: 15px; }
+            .container { padding: 0 15px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar"><span>欢迎来到非遗数字化文化传播平台</span><div><a href="../portal.html">返回首页</a></div></div>
+    <header class="header">
+        <h2>🏮 非遗详情展示</h2>
+        <div class="header-actions" id="headerActions">
+            <a href="login.html" class="btn btn-outline">登录</a>
+            <a href="register.html" class="btn btn-primary">注册</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <a href="culture-list.html" class="back-btn">← 返回非遗项目列表</a>
+
+        <div id="loading" class="loading"><div style="font-size:50px;margin-bottom:15px;">⏳</div><p>正在加载非遗详情...</p></div>
+
+        <div id="detail" style="display:none">
+            <div class="card">
+                <div class="card-body">
+                    <div class="culture-header">
+                        <div class="culture-cover" id="cultureCover">🏛️</div>
+                        <div class="culture-info">
+                            <h2 id="cultureName"></h2>
+                            <div class="meta">
+                                <span id="cultureType"></span>
+                                <span>👁️ 浏览量：<span id="viewCount">0</span></span>
+                            </div>
+                            <p class="intro" id="cultureIntro"></p>
+                            <div class="description" id="cultureDescription" style="margin-top: 15px; padding: 15px; background: linear-gradient(135deg, #faf8f5, #fff); border-radius: 10px; border-left: 4px solid var(--primary); line-height: 1.9; color: var(--text); font-size: 14.5px;"></div>
+                            <div class="tags" id="cultureTags"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h3>🎥 教学视频</h3></div>
+                <div class="card-body">
+                    <div class="video-list" id="videoList"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h3>📦 相关材料</h3></div>
+                <div class="card-body">
+                    <table class="material-table">
+                        <thead><tr><th>材料名称</th><th>用途说明</th><th>获取渠道</th><th>详细描述</th></tr></thead>
+                        <tbody id="materialBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h3>👨‍🎨 传承人信息</h3></div>
+                <div class="card-body" id="inheritorList"></div>
+            </div>
+
+            <!-- 评论区 -->
+            <div class="card">
+                <div class="card-header"><h3>💬 评论互动</h3></div>
+                <div class="card-body">
+                    <div class="comments-section" id="commentsSection">
+                        <div class="comments-header">
+                            <h3>评论 <span class="comments-count" id="commentCount">0</span></h3>
+                        </div>
+                        <div class="comment-input-box" id="commentInputBox" style="display:none;">
+                            <textarea id="commentContent" placeholder="分享您对这个非遗项目的看法..."></textarea>
+                            <div class="submit-row">
+                                <button class="btn btn-primary" onclick="submitComment()">发表评论</button>
+                            </div>
+                        </div>
+                        <div class="login-prompt" id="loginPrompt">
+                            请<a href="login.html">登录</a>后发表评论
+                        </div>
+                        <div class="comment-list" id="commentList">
+                            <div class="empty"><div class="icon">💬</div><p>暂无评论，快来发表第一条评论吧</p></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = '/api';
+        const token = sessionStorage.getItem('token');
+        const params = new URLSearchParams(window.location.search);
+        const cultureId = params.get('id');
+
+        if (!cultureId) { window.location.href = 'culture-list.html'; }
+
+        function checkLoginStatus() {
+            const token = sessionStorage.getItem('token');
+            const headerActions = document.getElementById('headerActions');
+
+            if (token) {
+                try {
+                    const parts = token.split('.');
+                    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+                    const jsonStr = decodeURIComponent(escape(atob(base64)));
+                    const payload = JSON.parse(jsonStr);
+                    const username = payload.username || '用户';
+                    const roleNames = { 1: '普通用户', 2: '非遗传承人', 3: '管理员' };
+                    const roleName = roleNames[payload.role] || '用户';
+                    const initial = username.charAt(0).toUpperCase();
+
+                    headerActions.innerHTML = `
+                        <div class="user-menu">
+                            <div class="user-avatar" onclick="toggleUserMenu()">${initial}</div>
+                            <div class="user-dropdown" id="userDropdown">
+                                <div class="user-info">
+                                    <div class="name">${username}</div>
+                                    <div class="role">${roleName}</div>
+                                </div>
+                                <div class="user-dropdown-item" onclick="goToDashboard()">👤 个人中心</div>
+                                <div class="user-dropdown-item" onclick="goToChat()">💬 聊天消息</div>
+                                <div class="user-dropdown-item danger" onclick="handleLogout()">🚪 退出登录</div>
+                            </div>
+                        </div>
+                    `;
+                } catch(e) {}
+            }
+        }
+
+        function toggleUserMenu() {
+            document.getElementById('userDropdown')?.classList.toggle('show');
+        }
+
+        function goToDashboard() {
+            const token = sessionStorage.getItem('token');
+            if (!token) { window.location.href = 'login.html'; return; }
+            try {
+                const parts = token.split('.');
+                const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+                const jsonStr = decodeURIComponent(escape(atob(base64)));
+                const payload = JSON.parse(jsonStr);
+                if (payload.role === 3) {
+                    const effectiveAdminType = (payload.adminType === 1 || payload.adminType == null) ? 1 : payload.adminType;
+                    window.location.href = effectiveAdminType === 1 ? 'admin.html' : 'manager-dashboard.html';
+                } else if (payload.role === 2) window.location.href = 'inheritor-dashboard.html';
+                else window.location.href = 'user-dashboard.html';
+            } catch(e) { window.location.href = 'login.html'; }
+        }
+
+        function goToChat() { window.location.href = 'chat.html'; }
+
+        function handleLogout() {
+            sessionStorage.removeItem('token');
+            sessionStorage.removeItem('currentUserId');
+            sessionStorage.removeItem('currentUsername');
+            window.location.reload();
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.user-menu')) document.getElementById('userDropdown')?.classList.remove('show');
+        });
+
+        async function api(url, options = {}) {
+            const headers = {};
+            if (token) headers['Authorization'] = `Bearer ${token}`;
+            headers['Content-Type'] = 'application/json';
+            
+            const res = await fetch(`${API}${url}`, { ...options, headers });
+            return res.json();
+        }
+
+        async function loadDetail() {
+            try {
+                const data = await api(`/culture/${cultureId}`);
+                if (data.code === 1 && data.data) {
+                    const c = data.data;
+                    document.getElementById('cultureName').textContent = c.name || '未命名项目';
+                    document.getElementById('cultureType').textContent = c.type || '未分类';
+                    document.getElementById('viewCount').textContent = c.viewCount || 0;
+                    document.getElementById('cultureIntro').textContent = c.intro || '暂无简介';
+                    document.getElementById('cultureDescription').textContent = c.description || '暂无详细介绍';
+                    
+                    // 设置封面
+                    const coverEl = document.getElementById('cultureCover');
+                    if (c.coverUrl) {
+                        coverEl.innerHTML = `<img src="${c.coverUrl}" alt="${c.name}" onerror="this.parentElement.innerHTML='🏛️'">`;
+                    }
+                    
+                    // 设置标签
+                    if (c.tags) {
+                        document.getElementById('cultureTags').innerHTML = c.tags.split(',').map(t => 
+                            `<span class="tag">${t.trim()}</span>`
+                        ).join('');
+                    }
+                    
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('detail').style.display = 'block';
+                } else {
+                    throw new Error(data.msg || '加载失败');
+                }
+            } catch(e) {
+                console.error('Load detail error:', e);
+                document.getElementById('loading').innerHTML = '<div class="empty"><div class="icon">❌</div><p>加载失败，请稍后重试</p></div>';
+            }
+        }
+
+        async function loadVideos() {
+            try {
+                const data = await api(`/culture/${cultureId}/videos`);
+                const videos = data.data || [];
+                
+                if (videos.length > 0) {
+                    document.getElementById('videoList').innerHTML = videos.map(v => `
+                        <div class="video-item" style="flex-direction:column;align-items:flex-start;">
+                            <div style="width:100%;margin-bottom:10px;">
+                                <h5>${v.title || '未命名视频'}</h5>
+                                <p>${v.description || '暂无描述'}</p>
+                            </div>
+                            ${v.videoUrl ? `
+                                <div style="width:100%;background:#000;border-radius:8px;overflow:hidden;">
+                                    <video style="width:100%;max-height:300px;" controls poster="${v.coverUrl || ''}">
+                                        <source src="${v.videoUrl}" type="video/mp4">
+                                        您的浏览器不支持视频播放
+                                    </video>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `).join('');
+                } else {
+                    document.getElementById('videoList').innerHTML = '<div class="empty"><div class="icon">🎥</div><p>暂无教学视频</p></div>';
+                }
+            } catch(e) {
+                document.getElementById('videoList').innerHTML = '<div class="empty"><div class="icon">⚠️</div><p>视频加载失败</p></div>';
+            }
+        }
+
+        async function loadMaterials() {
+            try {
+                const data = await api(`/material/list?cultureId=${cultureId}`);
+                const list = data.data || [];
+                
+                if (list.length > 0) {
+                    document.getElementById('materialBody').innerHTML = list.map(m => `
+                        <tr>
+                            <td><strong>${m.name || '-'}</strong></td>
+                            <td>${m.materialUsage || '-'}</td>
+                            <td>${m.source || '-'}</td>
+                            <td>${m.materialDescription || '-'}</td>
+                        </tr>
+                    `).join('');
+                } else {
+                    document.getElementById('materialBody').innerHTML = '<tr><td colspan="4" style="text-align:center;color:#999;padding:30px;">暂无相关材料数据</td></tr>';
+                }
+            } catch(e) {
+                document.getElementById('materialBody').innerHTML = '<tr><td colspan="4" style="text-align:center;color:#999;padding:30px;">材料加载失败</td></tr>';
+            }
+        }
+
+        async function loadInheritors() {
+            try {
+                const data = await api(`/culture/${cultureId}/inheritors`);
+                const list = data.data || [];
+                
+                if (list.length > 0) {
+                    document.getElementById('inheritorList').innerHTML = list.map(i => `
+                        <div class="inheritor-card">
+                            <div class="inheritor-avatar" style="overflow:hidden;">
+                                ${i.avatarUrl ? `<img src="${i.avatarUrl}" alt="${i.name}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" onerror="this.style.display='none';this.parentElement.textContent='👨‍🎨'">` : '👨‍🎨'}
+                            </div>
+                            <div class="inheritor-info">
+                                <h4>${i.name || '未知传承人'}</h4>
+                                <p>${i.intro || '这位传承人很神秘，暂无详细介绍...'}</p>
+                                ${i.level ? `<span class="level">${i.level}级传承人</span>` : ''}
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    document.getElementById('inheritorList').innerHTML = '<div class="empty"><div class="icon">👤</div><p>暂无传承人信息</p></div>';
+                }
+            } catch(e) {
+                document.getElementById('inheritorList').innerHTML = '<div class="empty"><div class="icon">⚠️</div><p>传承人信息加载失败</p></div>';
+            }
+        }
+
+        async function addLearningRecord() {
+            if (!token) return;
+            try {
+                await api('/user/learning-records', {
+                    method: 'POST',
+                    body: JSON.stringify({ cultureId: parseInt(cultureId), duration: 0 })
+                });
+            } catch(e) {}
+        }
+
+        // --- 评论功能（抖音风格）---
+        async function loadComments() {
+            try {
+                const data = await api(`/comment/list?targetType=culture&targetId=${cultureId}`);
+                const comments = data.data || [];
+                document.getElementById('commentCount').textContent = comments.length;
+                
+                if (comments.length > 0) {
+                    document.getElementById('commentList').innerHTML = comments.map(c => renderCommentItem(c)).join('');
+                } else {
+                    document.getElementById('commentList').innerHTML = '<div class="empty"><div class="icon">💬</div><p>暂无评论，快来发表第一条评论吧</p></div>';
+                }
+            } catch(e) {
+                console.error('Load comments error:', e);
+            }
+        }
+
+        function renderCommentItem(c) {
+            const replies = c.replies || [];
+            const replyCount = c.replyCount || 0;
+            const isLiked = c.isLiked || false;
+            const avatarHtml = c.avatar ? `<img src="${c.avatar}" alt="${c.username}" onerror="this.parentElement.textContent='${c.username ? c.username.charAt(0).toUpperCase() : 'U'}'">` : (c.username ? c.username.charAt(0).toUpperCase() : 'U');
+            
+            let replyHtml = '';
+            if (replyCount > 0) {
+                // 显示第一条回复预览
+                const firstReply = replies[0];
+                replyHtml += `<div class="reply-preview">
+                    <div class="reply-preview-item">
+                        <span class="reply-author">${firstReply.username || '匿名用户'}</span>
+                        <span class="reply-content">${firstReply.content}</span>
+                        <span class="reply-time">${formatTime(firstReply.createTime)}</span>
+                    </div>`;
+                
+                if (replyCount > 1) {
+                    replyHtml += `<div class="reply-toggle">
+                        <button class="reply-toggle-btn" onclick="toggleAllReplies(${c.id}, this)">展开全部 ${replyCount} 条回复 ▼</button>
+                    </div>`;
+                    replyHtml += `<div class="reply-all-list" id="allReplies-${c.id}">`;
+                    for (let i = 1; i < replies.length; i++) {
+                        const r = replies[i];
+                        replyHtml += `<div class="reply-all-item">
+                            <span class="reply-author">${r.username || '匿名用户'}</span>
+                            <span class="reply-content">${r.content}</span>
+                            <span class="reply-time">${formatTime(r.createTime)}</span>
+                        </div>`;
+                    }
+                    replyHtml += `</div>`;
+                }
+                replyHtml += `</div>`;
+            }
+            
+            return `
+                <div class="comment-item" id="comment-${c.id}">
+                    <div class="comment-header">
+                        <div class="comment-avatar">${avatarHtml}</div>
+                        <div class="comment-author-info">
+                            <div class="comment-author">${c.username || '匿名用户'}</div>
+                            <div class="comment-time">${formatTime(c.createTime)}</div>
+                        </div>
+                    </div>
+                    <div class="comment-content">${c.content}</div>
+                    <div class="comment-actions">
+                        <div class="comment-action ${isLiked ? 'liked' : ''}" id="likeBtn-${c.id}" onclick="toggleLike(${c.id})">
+                            <span class="like-icon">${isLiked ? '❤️' : '🤍'}</span>
+                            <span class="like-text" id="likeCount-${c.id}">${c.likes || 0}</span>
+                        </div>
+                        <div class="comment-action" onclick="toggleReplyInput(${c.id})">
+                            <span>💬</span>
+                            <span>回复</span>
+                        </div>
+                    </div>
+                    ${replyHtml}
+                    <div class="reply-input-area" id="replyInput-${c.id}">
+                        <input type="text" id="replyContent-${c.id}" placeholder="回复 ${c.username || '匿名用户'}..." onkeydown="if(event.key==='Enter')submitReply(${c.id})">
+                        <button onclick="submitReply(${c.id})">发送</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleAllReplies(commentId, btn) {
+            const allReplies = document.getElementById(`allReplies-${commentId}`);
+            if (!allReplies) return;
+            
+            if (allReplies.classList.contains('show')) {
+                allReplies.classList.remove('show');
+                btn.textContent = btn.textContent.replace('收起', '展开').replace('▲', '▼');
+            } else {
+                allReplies.classList.add('show');
+                btn.textContent = btn.textContent.replace('展开', '收起').replace('▼', '▲');
+            }
+        }
+
+        function toggleReplyInput(commentId) {
+            const input = document.getElementById(`replyInput-${commentId}`);
+            if (input) {
+                input.classList.toggle('show');
+                if (input.classList.contains('show')) {
+                    input.querySelector('input').focus();
+                }
+            }
+        }
+
+        async function toggleLike(commentId) {
+            if (!token) { alert('请先登录'); window.location.href = 'login.html'; return; }
+            
+            const btn = document.getElementById(`likeBtn-${commentId}`);
+            const countEl = document.getElementById(`likeCount-${commentId}`);
+            const iconEl = btn.querySelector('.like-icon');
+            
+            // 先进行本地UI更新（即时反馈）
+            const isCurrentlyLiked = btn.classList.contains('liked');
+            if (!isCurrentlyLiked) {
+                btn.classList.add('liked');
+                iconEl.textContent = '❤️';
+                iconEl.classList.add('liked-anim');
+                setTimeout(() => iconEl.classList.remove('liked-anim'), 400);
+                countEl.textContent = parseInt(countEl.textContent) + 1;
+            } else {
+                btn.classList.remove('liked');
+                iconEl.textContent = '🤍';
+                countEl.textContent = Math.max(0, parseInt(countEl.textContent) - 1);
+            }
+            
+            try {
+                const data = await api(`/comment/like/${commentId}`, { method: 'POST' });
+                if (data.code === 1) {
+                    const result = data.data;
+                    // 同步后端返回的真实数据
+                    countEl.textContent = result.likes;
+                    if (result.liked) {
+                        btn.classList.add('liked');
+                        iconEl.textContent = '❤️';
+                    } else {
+                        btn.classList.remove('liked');
+                        iconEl.textContent = '🤍';
+                    }
+                } else {
+                    // 如果后端失败，回滚UI
+                    alert(data.msg || '操作失败');
+                    if (!isCurrentlyLiked) {
+                        btn.classList.remove('liked');
+                        iconEl.textContent = '🤍';
+                        countEl.textContent = parseInt(countEl.textContent) - 1;
+                    } else {
+                        btn.classList.add('liked');
+                        iconEl.textContent = '❤️';
+                        countEl.textContent = parseInt(countEl.textContent) + 1;
+                    }
+                }
+            } catch(e) { 
+                console.error('Like error:', e);
+                alert('网络错误，请稍后重试');
+                // 回滚UI
+                if (!isCurrentlyLiked) {
+                    btn.classList.remove('liked');
+                    iconEl.textContent = '🤍';
+                    countEl.textContent = parseInt(countEl.textContent) - 1;
+                } else {
+                    btn.classList.add('liked');
+                    iconEl.textContent = '❤️';
+                    countEl.textContent = parseInt(countEl.textContent) + 1;
+                }
+            }
+        }
+
+        async function submitComment() {
+            const content = document.getElementById('commentContent').value.trim();
+            if (!content) { alert('请输入评论内容'); return; }
+            try {
+                const data = await api('/comment/add', {
+                    method: 'POST',
+                    body: JSON.stringify({ targetType: 'culture', targetId: cultureId, content: content })
+                });
+                if (data.code === 1) {
+                    document.getElementById('commentContent').value = '';
+                    loadComments();
+                } else { alert(data.msg || '发表失败'); }
+            } catch(e) { console.error('Submit comment error:', e); alert('发表失败，请稍后重试'); }
+        }
+
+        async function submitReply(parentId) {
+            const content = document.getElementById(`replyContent-${parentId}`).value.trim();
+            if (!content) { alert('请输入回复内容'); return; }
+            try {
+                const data = await api('/comment/add', {
+                    method: 'POST',
+                    body: JSON.stringify({ targetType: 'culture', targetId: cultureId, content: content, parentId: parentId })
+                });
+                if (data.code === 1) {
+                    document.getElementById(`replyContent-${parentId}`).value = '';
+                    loadComments();
+                } else { alert(data.msg || '回复失败'); }
+            } catch(e) { console.error('Submit reply error:', e); alert('回复失败，请稍后重试'); }
+        }
+
+        function formatTime(dateStr) {
+            if (!dateStr) return '';
+            const date = new Date(dateStr);
+            const now = new Date();
+            const diff = now - date;
+            if (diff < 60000) return '刚刚';
+            if (diff < 3600000) return Math.floor(diff / 60000) + '分钟前';
+            if (diff < 86400000) return Math.floor(diff / 3600000) + '小时前';
+            return date.toLocaleDateString('zh-CN');
+        }
+
+        function initCommentInput() {
+            if (token) {
+                document.getElementById('commentInputBox').style.display = 'block';
+                document.getElementById('loginPrompt').style.display = 'none';
+            } else {
+                document.getElementById('commentInputBox').style.display = 'none';
+                document.getElementById('loginPrompt').style.display = 'block';
+            }
+        }
+
+        // 初始化
+        window.addEventListener('DOMContentLoaded', () => {
+            checkLoginStatus();
+            initCommentInput();
+            loadDetail().then(() => {
+                loadVideos();
+                loadMaterials();
+                loadInheritors();
+                addLearningRecord();
+                loadComments();
+            });
+        });
+    </script>
+</body>
+</html>
